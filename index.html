@@ -1,0 +1,3383 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Tema (claro/oscuro) aplicado ANTES del primer render para evitar parpadeo -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('fergo-theme');
+        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) { /* noop */ }
+    })();
+  </script>
+  <title>FERGO Capital — Socio Estratégico para el Liderazgo Ejecutivo</title>
+  <meta name="description"
+    content="Prestación de servicios corporativos de dirección y gestión de recursos humanos: planificación estratégica, supervisión operativa, gestión de personal, políticas retributivas y apoyo en la toma de decisiones." />
+  <link rel="icon" type="image/png" href="FERGO_LOGO.png" />
+  <link rel="apple-touch-icon" href="FERGO_LOGO.png" />
+
+  <!-- Fraunces (titulares, elegante) + Poppins (cuerpo, suave) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=Poppins:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    @property --text-grad-start {
+      syntax: '<color>';
+      inherits: true;
+      initial-value: #ffffff;
+    }
+    @property --text-grad-end {
+      syntax: '<color>';
+      inherits: true;
+      initial-value: rgba(124, 227, 242, 0.85);
+    }
+
+    /* ============================================================
+     FERGO Capital — tema claro basado en los tonos claros del logo
+     ============================================================ */
+    :root {
+      --white: #FFFFFF;
+      /* Tonos claros del logotipo como base de acento */
+      --cyan: #7ED0E0;
+      /* cian claro del logo */
+      --cyan-bright: #7CE3F2;
+      /* cian brillante del diamante */
+      --blue-trans: #3AAEEB;
+      /* azul de transición (claro) */
+      --blue-corp: #0084FF;
+      /* azul corporativo vibrante */
+      --blue-m: #25a0fb;
+      --blue-primary: #0084FF;
+      /* acento principal (tono claro del logo) */
+      --blue-deep: #0656D2;
+      /* azul profundo, solo para profundidad puntual */
+
+      /* Neutros */
+      --graphite: #1A1A1A;
+      --black: #000000;
+      --gray-mid: #6B7280;
+      --gray-soft: #F8F9FA;
+      --border: #EAEAEA;
+
+      /* Tipografía — más femenina/elegante */
+      --f-display: "Fraunces", Georgia, "Times New Roman", serif;
+      --f-body: "Poppins", "Inter", "Helvetica Neue", Arial, sans-serif;
+      --f-serif: "Fraunces", Georgia, serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Scrollbar oculta completamente */
+    ::-webkit-scrollbar {
+      display: none;
+    }
+
+    html {
+      scrollbar-width: none;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--f-body);
+      background: var(--white);
+      color: var(--graphite);
+      line-height: 1.65;
+      font-weight: 300;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    .wrap {
+      width: min(1180px, 90vw);
+      margin-inline: auto;
+    }
+
+    section {
+      position: relative;
+    }
+
+    /* ============================================================
+     INFINITE GRID — fondo interactivo para secciones blancas
+     ============================================================ */
+    .inf-grid-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .inf-grid-layer svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .inf-grid-base {
+      opacity: 0.05;
+    }
+
+    .inf-grid-reveal {
+      opacity: 0.35;
+      -webkit-mask-image: radial-gradient(280px circle at -9999px -9999px, black, transparent);
+      mask-image: radial-gradient(280px circle at -9999px -9999px, black, transparent);
+    }
+
+    .inf-grid-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Deriva infinita del grid mediante transform (capa de compositor):
+       sustituye al bucle rAF que reescribía los atributos del <pattern>
+       cada frame (lo que forzaba re-rasterizar el SVG). El <svg> se hace
+       más grande que su capa para que el desplazamiento de 40px no deje
+       huecos en los bordes. La animación solo corre cuando la sección
+       está en pantalla (.in-view), y 40px == tamaño del tile (loop sin costura). */
+    .inf-grid-wrap svg {
+      position: absolute;
+      top: -40px;
+      left: -40px;
+      width: calc(100% + 80px);
+      height: calc(100% + 80px);
+      animation: gridDrift 1.4s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .inf-grid-wrap.in-view svg {
+      animation-play-state: running;
+    }
+
+    @keyframes gridDrift {
+      from { transform: translate(0, 0); }
+      to   { transform: translate(40px, 40px); }
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      font-family: var(--f-display);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -.01em;
+      color: var(--graphite);
+    }
+
+    .eyebrow {
+      font-family: var(--f-body);
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--blue-corp);
+      display: inline-flex;
+      align-items: center;
+      gap: .7rem;
+      background: rgba(0, 132, 255, .07);
+      padding: 6px 14px 6px 10px;
+      border-radius: 999px;
+    }
+
+    .eyebrow::before {
+      content: "◆";
+      width: auto;
+      height: auto;
+      background: none;
+      font-size: .5rem;
+      color: var(--cyan-bright);
+    }
+
+    /* ============================================================
+     BARRA DE PROGRESO SUPERIOR (avanza/retrocede con el scroll)
+     ============================================================ */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      width: 100%;
+      z-index: 200;
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+      background: linear-gradient(90deg, var(--blue-corp), var(--blue-trans), var(--cyan-bright));
+      box-shadow: 0 1px 8px rgba(0, 132, 255, .4);
+    }
+
+    /* Separadores de sección = barras de progreso azules */
+    .divider {
+      width: 100%;
+      margin: 0;
+    }
+
+    /* Línea separadora simple, respetando los márgenes del contenido */
+    .sep-line {
+      width: min(1180px, 90vw);
+      margin: 0 auto;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--blue-corp), var(--cyan-bright), transparent);
+      opacity: 0.65;
+      border: none;
+    }
+
+    .divider-track {
+      position: relative;
+      height: 3px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .divider-bar {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 0%;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--blue-corp), var(--blue-trans), var(--cyan-bright));
+    }
+
+    /* ============================================================
+     NAVBAR
+     ============================================================ */
+    header.nav {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px clamp(20px, 4vw, 48px);
+      transition: background .4s ease, box-shadow .4s ease, padding .4s ease, border-color .4s;
+      border-bottom: 1px solid transparent;
+    }
+
+    header.nav.scrolled {
+      background: rgba(255, 255, 255, .82);
+      backdrop-filter: blur(16px) saturate(1.4);
+      -webkit-backdrop-filter: blur(16px) saturate(1.4);
+      border-bottom: 1px solid var(--border);
+      padding-top: 13px;
+      padding-bottom: 13px;
+    }
+
+    /* backdrop-filter en el header crea un containing-block para hijos
+       position:fixed, confinando .nav-links a la altura del header (~66px).
+       Se desactiva cuando el menú móvil está abierto para que el panel
+       se posicione correctamente relativo al viewport. */
+    header.nav.menu-open.scrolled {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand img {
+      height: 38px;
+      width: auto;
+    }
+
+    .brand .brand-txt {
+      font-family: var(--f-display);
+      font-weight: 600;
+      font-size: 1.18rem;
+      letter-spacing: 0;
+      color: #fff;
+      transition: color .35s;
+    }
+
+    .brand .brand-txt span {
+      color: var(--cyan-bright);
+    }
+
+    header.nav.scrolled .brand .brand-txt {
+      color: var(--graphite);
+    }
+
+    header.nav.scrolled .brand .brand-txt span {
+      color: var(--blue-corp);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 34px;
+      position: relative;
+    }
+
+    /* Píldora activa — fondo azul animado (misma malla que el hero) */
+    #navPill {
+      position: absolute;
+      top: 50%;
+      margin-top: -19px;
+      left: 0;
+      width: 0;
+      height: 38px;
+      border-radius: 999px;
+      overflow: hidden;
+      opacity: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: #04203f;
+      box-shadow: 0 6px 20px rgba(0, 132, 255, .4);
+    }
+
+    #navPill::before {
+      content: "";
+      position: absolute;
+      inset: -70%;
+      will-change: transform;
+      background:
+        radial-gradient(38% 38% at 28% 32%, rgba(0, 132, 255, .95), transparent 60%),
+        radial-gradient(34% 34% at 72% 24%, rgba(6, 86, 210, .95), transparent 60%),
+        radial-gradient(46% 46% at 66% 74%, rgba(58, 174, 235, .95), transparent 62%),
+        radial-gradient(40% 40% at 24% 80%, rgba(124, 227, 242, .90), transparent 60%);
+      filter: blur(6px);
+      animation: meshFloat 9s ease-in-out infinite;
+    }
+
+    .nav-links a {
+      font-size: .92rem;
+      font-weight: 400;
+      color: rgba(255, 255, 255, .85);
+      transition: color .25s;
+      position: relative;
+      z-index: 1;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, #0656D2, #0084FF, #3AAEEB, #7CE3F2);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .nav-links a:hover::after {
+      transform: scaleX(1);
+    }
+
+    .nav-links a.is-active {
+      color: #fff !important;
+    }
+
+    .nav-links a:hover {
+      color: #fff;
+    }
+
+    header.nav.scrolled .nav-links a {
+      color: var(--graphite);
+    }
+
+    header.nav.scrolled .nav-links a:hover {
+      color: var(--blue-corp);
+    }
+
+    .nav-toggle {
+      display: none;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 5px;
+      border-radius: 12px;
+      background: transparent;
+      transition: background .3s;
+      z-index: 102;
+      position: relative;
+    }
+
+    .nav-toggle span {
+      display: block;
+      width: 20px;
+      height: 2px;
+      border-radius: 2px;
+      background: #fff;
+      transition: transform .35s cubic-bezier(.4, 0, .2, 1), opacity .25s, background .35s;
+    }
+
+    header.nav.scrolled .nav-toggle span {
+      background: var(--graphite);
+    }
+
+    /* Hamburguesa → ✕ */
+    header.nav.menu-open .nav-toggle span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+
+    header.nav.menu-open .nav-toggle span:nth-child(2) {
+      opacity: 0;
+    }
+
+    header.nav.menu-open .nav-toggle span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    header.nav.menu-open .nav-toggle span {
+      background: var(--graphite);
+    }
+
+    /* Backdrop tras el panel móvil */
+    .nav-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 99;
+      background: rgba(2, 8, 20, .45);
+      -webkit-backdrop-filter: blur(3px);
+      backdrop-filter: blur(3px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .35s ease;
+    }
+
+    .nav-backdrop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @media(max-width:880px) {
+      .nav-links {
+        position: fixed;
+        inset: 0 0 0 auto;
+        width: min(82vw, 340px);
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+        gap: 6px;
+        padding: 96px 30px 34px;
+        background: rgba(255, 255, 255, .96);
+        -webkit-backdrop-filter: blur(18px) saturate(1.3);
+        backdrop-filter: blur(18px) saturate(1.3);
+        transform: translateX(100%);
+        transition: transform .45s cubic-bezier(.7, 0, .2, 1);
+        border-left: 1px solid var(--border);
+        box-shadow: -24px 0 60px rgba(2, 8, 20, .18);
+      }
+
+      .nav-links.open {
+        transform: translateX(0);
+      }
+
+      /* La pill animada es solo para escritorio */
+      #navPill {
+        display: none;
+      }
+
+      .nav-links a {
+        width: 100%;
+        padding: 14px 12px;
+        font-size: 1.08rem;
+        border-radius: 12px;
+        color: var(--graphite) !important;
+        transition: background .25s, color .25s, transform .25s;
+      }
+
+      /* Ocultar el ::after del <a> en móvil — el subrayado lo hace el <span> */
+      .nav-links a::after {
+        display: none;
+      }
+
+      /* El <span> interior es inline-block para que ::after siga el ancho del texto */
+      .nav-links a > span {
+        display: inline-block;
+        position: relative;
+      }
+
+      .nav-links a > span::after {
+        content: "";
+        position: absolute;
+        bottom: -3px;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, #0656D2, #0084FF, #3AAEEB, #7CE3F2);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+      }
+
+      /* Enlace activo: texto negro, sin fondo, subrayado del ancho del texto */
+      .nav-links a.is-active {
+        color: var(--graphite) !important;
+        background: none;
+      }
+
+      .nav-links a.is-active > span::after {
+        transform: scaleX(1);
+      }
+
+      .nav-links a:hover,
+      .nav-links a:active {
+        color: var(--blue-corp) !important;
+        background: rgba(0, 132, 255, .08);
+      }
+
+      .nav-toggle {
+        display: inline-flex;
+      }
+    }
+
+    /* Panel móvil — tema oscuro */
+    @media(max-width:880px) {
+      [data-theme="dark"] .nav-links {
+        background: rgba(10, 16, 28, .96);
+        border-left-color: rgba(255, 255, 255, .12);
+      }
+
+      [data-theme="dark"] .nav-links a {
+        color: #fff !important;
+      }
+
+      /* Enlace activo en dark: texto blanco, sin fondo, con subrayado */
+      [data-theme="dark"] .nav-links a.is-active {
+        color: #fff !important;
+        background: none;
+      }
+
+      [data-theme="dark"] .nav-links a:hover,
+      [data-theme="dark"] .nav-links a:active {
+        color: var(--cyan-bright) !important;
+        background: rgba(124, 227, 242, .08);
+      }
+    }
+
+    [data-theme="dark"] header.nav.menu-open .nav-toggle span {
+      background: #fff;
+    }
+
+    /* ============================================================
+     1 · HERO — shader oscuro con malla en tonos del logo
+     ============================================================ */
+    .hero {
+      position: relative;
+      min-height: 100vh;          /* fallback navegadores antiguos */
+      min-height: 100svh;         /* se adapta a la altura real visible (barras móviles) */
+      display: flex;
+      align-items: center;
+      /* El alto del bloque se ajusta a la altura de la pantalla en uso */
+      padding-top: clamp(110px, 20vh, 190px);
+      padding-bottom: clamp(80px, 14vh, 140px);
+      background: #00050d;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    /* Escritorio: el contenido se eleva ligeramente sobre el centro óptico */
+    @media(min-width:881px) {
+      .hero {
+        padding-top: clamp(90px, 16vh, 150px);
+        padding-bottom: clamp(110px, 18vh, 180px);
+      }
+    }
+
+    /* Móvil: el contenido empieza justo bajo el nav, sin gran hueco superior */
+    @media(max-width:740px) {
+      .hero {
+        align-items: flex-start;
+        padding-top: 92px;
+        padding-bottom: 96px;
+      }
+
+      .hero h1 {
+        margin: 18px 0 22px;
+      }
+
+      .hero-actions {
+        margin-top: 30px;
+      }
+
+      /* En pantallas pequeñas el hint se solapaba con los botones */
+      body .scroll-hint {
+        display: none;
+      }
+    }
+
+    /* Fondo tipo "mesh gradient" animado en los colores del logo */
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: #00050d;
+    }
+
+    .hero-bg::before,
+    .hero-bg::after {
+      content: "";
+      position: absolute;
+      inset: -30%;
+      will-change: transform;
+      background:
+        radial-gradient(38% 38% at 28% 32%, rgba(0, 132, 255, .95), transparent 60%),
+        radial-gradient(34% 34% at 72% 24%, rgba(6, 86, 210, .90), transparent 60%),
+        radial-gradient(46% 46% at 66% 74%, rgba(58, 174, 235, .85), transparent 62%),
+        radial-gradient(40% 40% at 24% 80%, rgba(124, 227, 242, .80), transparent 60%);
+      filter: blur(60px);
+      animation: meshFloat 22s ease-in-out infinite;
+    }
+
+    .hero-bg::after {
+      animation-duration: 30s;
+      animation-direction: reverse;
+      opacity: .55;
+      mix-blend-mode: screen;
+    }
+
+    /* Cuando el shader WebGL está activo, la malla CSS queda tapada:
+       se pausa su animación (blur 60px en bucle) para liberar GPU */
+    .hero-bg.shader-active::before,
+    .hero-bg.shader-active::after {
+      animation-play-state: paused;
+    }
+
+    /* Cuando el hero queda fuera de pantalla (la mayor parte del scroll),
+       se pausan TODAS sus animaciones infinitas para no repintar fuera de
+       vista: shimmer del título, órbitas/pulsos de los botones y malla CSS. */
+    .hero.hero-offscreen .hl,
+    .hero.hero-offscreen .star-btn__light,
+    .hero.hero-offscreen .star-btn::after,
+    .hero.hero-offscreen .hero-bg::before,
+    .hero.hero-offscreen .hero-bg::after {
+      animation-play-state: paused;
+    }
+
+    @keyframes meshFloat {
+
+      0%,
+      100% {
+        transform: translate(0, 0) rotate(0deg) scale(1);
+      }
+
+      33% {
+        transform: translate(4%, -3%) rotate(9deg) scale(1.12);
+      }
+
+      66% {
+        transform: translate(-3%, 4%) rotate(-7deg) scale(1.06);
+      }
+    }
+
+    /* Shader WebGL real (MeshGradient de @paper-design/shaders-react),
+     montado por JS encima de la malla CSS de respaldo */
+    .hero-shader {
+      position: absolute;
+      top: 0;
+      left: 0;
+      /* El shader se renderiza en una caja a media resolución y se escala x2.
+         Para un gradiente difuso es imperceptible, pero la GPU pinta ~4x menos
+         píxeles por frame: clave para que vaya fluido en equipos modestos. */
+      width: 50%;
+      height: 50%;
+      transform: scale(2);
+      transform-origin: top left;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .hero-shader canvas {
+      position: absolute;
+      inset: 0;
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+
+    /* Velo para legibilidad del texto sobre la malla */
+    .hero-veil {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(120% 95% at 16% 80%, rgba(0, 5, 13, .80), transparent 60%),
+        linear-gradient(180deg, rgba(0, 5, 13, .55), rgba(0, 5, 13, 0) 28%, rgba(0, 5, 13, .35));
+    }
+
+    .hero .wrap {
+      position: relative;
+      z-index: 3;
+      max-width: 1100px;
+    }
+
+    /* Badge tipo cristal */
+    .hero .eyebrow {
+      color: #fff;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .16);
+      backdrop-filter: blur(6px);
+      box-shadow: inset 0 1px 0 rgba(124, 227, 242, .30);
+    }
+
+    .hero .eyebrow::before {
+      color: var(--cyan-bright);
+    }
+
+    .hero h1 {
+      font-size: clamp(3rem, 7.5vw, 6.4rem);
+      font-weight: 600;
+      margin: 28px 0 32px;
+      color: #fff;
+      overflow: visible;
+      max-width: 20ch;
+      text-shadow: 0 2px 44px rgba(0, 132, 255, .28);
+    }
+
+    .hero h1 .hl {
+      font-style: italic;
+      font-weight: 500;
+      background: linear-gradient(120deg, #7CE3F2 0%, #3AAEEB 30%, #0084FF 60%, #ffffff 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      padding-right: 0.12em;
+      animation: heroShimmer 9s linear infinite;
+    }
+
+    @keyframes heroShimmer {
+      to {
+        background-position: 220% center;
+      }
+    }
+
+    .hero p.lead {
+      font-size: clamp(1.05rem, 1.6vw, 1.32rem);
+      color: rgba(255, 255, 255, .78);
+      max-width: 78ch;
+      font-weight: 300;
+      line-height: 1.75;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-top: 44px;
+    }
+
+    /* Scroll indicator — ratón, anclado en el hero */
+    .scroll-hint {
+      position: absolute;
+      bottom: 38px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      z-index: 3;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .scroll-hint span {
+      font-family: var(--f-body);
+      font-size: .68rem;
+      font-weight: 500;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .7);
+    }
+
+    /* Cuerpo del ratón */
+    .sh-mouse {
+      width: 26px;
+      height: 42px;
+      border-radius: 13px;
+      border: 2px solid var(--cyan-bright);
+      position: relative;
+      display: flex;
+      justify-content: center;
+      padding-top: 7px;
+      box-sizing: border-box;
+      background: rgba(124, 227, 242, .06);
+    }
+
+    /* Rueda / punto interior */
+    .sh-wheel {
+      width: 4px;
+      height: 8px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, var(--blue-corp), var(--cyan-bright));
+      animation: mouseWheel 1.6s ease-in-out infinite;
+    }
+
+    @keyframes mouseWheel {
+      0% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      55% {
+        transform: translateY(10px);
+        opacity: .25;
+      }
+
+      56% {
+        transform: translateY(0);
+        opacity: 0;
+      }
+
+      57% {
+        transform: translateY(0);
+        opacity: 0;
+      }
+
+      100% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .btn-primary {
+      background: linear-gradient(100deg, var(--blue-corp), var(--cyan-bright));
+      color: #00131f;
+      font-weight: 600;
+      font-family: var(--f-body);
+      padding: 15px 32px;
+      border-radius: 999px;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 10px 30px rgba(0, 132, 255, .35);
+      transition: transform .25s ease, box-shadow .25s ease, filter .25s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      filter: brightness(1.08);
+      box-shadow: 0 16px 42px rgba(58, 174, 235, .5);
+    }
+
+    .btn-ghost {
+      border: 1px solid rgba(255, 255, 255, .30);
+      color: #fff;
+      padding: 15px 32px;
+      border-radius: 999px;
+      font-weight: 400;
+      font-size: 1rem;
+      font-family: var(--f-body);
+      backdrop-filter: blur(4px);
+      transition: border-color .25s, color .25s, background .25s;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--cyan-bright);
+      color: var(--cyan-bright);
+      background: rgba(255, 255, 255, .06);
+    }
+
+    /* ============================================================
+     STAR BUTTON — luz orbital animada alrededor del borde
+     ============================================================ */
+    .star-btn {
+      --duration: 3;
+      --light-width: 110px;
+      --light-color: rgba(124, 227, 242, .85);
+      --border-w: 2px;
+      position: relative;
+      z-index: 3;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      white-space: nowrap;
+      border-radius: 999px;
+      font-family: var(--f-body);
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 15px 34px;
+      cursor: pointer;
+      isolation: isolate;
+      transition: transform .35s cubic-bezier(.34,1.56,.64,1), box-shadow .4s ease, filter .35s;
+      text-decoration: none;
+    }
+
+    .star-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      filter: brightness(1.15);
+    }
+
+    /* Luz orbital */
+    .star-btn__light {
+      position: absolute;
+      aspect-ratio: 1;
+      inset: 0;
+      width: var(--light-width);
+      background: radial-gradient(ellipse at center, var(--light-color), transparent, transparent);
+      offset-path: var(--path);
+      offset-distance: 0%;
+      animation: starOrbit calc(var(--duration) * 1s) linear infinite;
+      pointer-events: none;
+      transition: width .4s ease, filter .4s ease;
+    }
+
+    /* Hover → luz más rápida, más grande, más intensa */
+    .star-btn:hover .star-btn__light {
+      width: calc(var(--light-width) * 1.6);
+      animation-duration: calc(var(--duration) * 0.6s);
+      filter: blur(2px) brightness(1.5);
+    }
+
+    @keyframes starOrbit {
+      to { offset-distance: 100%; }
+    }
+
+    /* Fondo SVG con estrellas + borde */
+    .star-btn__bg {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      overflow: hidden;
+      border-radius: inherit;
+      border: var(--border-w) solid rgba(255,255,255,.15);
+      pointer-events: none;
+      transition: border-color .35s ease, filter .5s ease;
+    }
+
+    .star-btn:hover .star-btn__bg {
+      border-color: rgba(124,227,242,.5);
+      filter: hue-rotate(-15deg) saturate(1.4) brightness(1.2);
+    }
+
+    .star-btn__bg svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Resplandor interior pulsante al hacer hover */
+    .star-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      border-radius: inherit;
+      opacity: 0;
+      transition: opacity .4s ease;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 50%, rgba(124,227,242,.25), transparent 70%);
+      animation: starPulse 2s ease-in-out infinite;
+    }
+
+    .star-btn:hover::after {
+      opacity: 1;
+    }
+
+    @keyframes starPulse {
+      0%, 100% { transform: scale(1); opacity: .6; }
+      50%      { transform: scale(1.15); opacity: 1; }
+    }
+
+    /* Texto con gradiente */
+    .star-btn__text {
+      position: relative;
+      z-index: 10;
+      display: inline-block;
+      transition: filter .35s ease, --text-grad-start .35s ease, --text-grad-end .35s ease;
+    }
+
+    .star-btn:hover .star-btn__text {
+      filter: drop-shadow(0 0 8px rgba(124,227,242,.6));
+    }
+
+    /* --- Variante PRIMARY (fondo azul mesh) --- */
+    .star-btn--primary {
+      --text-grad-start: #ffffff;
+      --text-grad-end: rgba(124, 227, 242, .85);
+      --light-color: rgba(255, 255, 255, .9);
+      box-shadow: 0 10px 30px rgba(0, 132, 255, .35);
+    }
+    .star-btn--primary:hover {
+      --text-grad-start: #ffffff;
+      --text-grad-end: #ffffff;
+      box-shadow:
+        0 16px 42px rgba(58, 174, 235, .5),
+        0 0 60px rgba(0, 132, 255, .25),
+        inset 0 0 30px rgba(124, 227, 242, .08);
+    }
+    .star-btn--primary:hover .star-btn__bg {
+      filter: hue-rotate(-20deg) saturate(1.6) brightness(1.3);
+      border-color: rgba(255,255,255,.4);
+    }
+    .star-btn--primary .star-btn__text {
+      background: linear-gradient(180deg, var(--text-grad-start) 20%, var(--text-grad-end) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      transition: filter .35s ease, --text-grad-start .35s ease, --text-grad-end .35s ease;
+    }
+    .star-btn--primary:hover .star-btn__text {
+      filter: drop-shadow(0 2px 4px rgba(0, 20, 50, 0.75));
+    }
+    .star-btn--primary::after {
+      background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.18), transparent 70%);
+    }
+
+    /* --- Variante GHOST (fondo oscuro translúcido) --- */
+    .star-btn--ghost {
+      --text-grad-start: rgba(255, 255, 255, .95);
+      --text-grad-end: rgba(124, 227, 242, .7);
+      --light-color: rgba(124, 227, 242, .7);
+      box-shadow: 0 4px 16px rgba(0,0,0,.18);
+    }
+    .star-btn--ghost:hover {
+      --text-grad-start: #7CE3F2;
+      --text-grad-end: #0084FF;
+      box-shadow:
+        0 10px 30px rgba(0,132,255,.22),
+        0 0 50px rgba(124,227,242,.15),
+        inset 0 0 25px rgba(58,174,235,.06);
+    }
+    .star-btn--ghost:hover .star-btn__bg {
+      filter: hue-rotate(-10deg) saturate(1.8) brightness(1.4);
+      border-color: rgba(124,227,242,.45);
+    }
+    .star-btn--ghost .star-btn__text {
+      background: linear-gradient(180deg, var(--text-grad-start) 20%, var(--text-grad-end) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      transition: filter .35s ease, --text-grad-start .35s ease, --text-grad-end .35s ease;
+    }
+    .star-btn--ghost:hover .star-btn__text {
+      filter: drop-shadow(0 0 10px rgba(124,227,242,.8));
+    }
+    .star-btn--ghost::after {
+      background: radial-gradient(ellipse at 50% 50%, rgba(58,174,235,.2), transparent 70%);
+    }
+
+    /* ============================================================
+     Sección genérica / cabecera
+     ============================================================ */
+    .sec {
+      padding: clamp(80px, 11vh, 140px) 0;
+    }
+
+    .sec-head {
+      max-width: 700px;
+      margin-bottom: 54px;
+    }
+
+    .sec-head h2 {
+      font-size: clamp(2.1rem, 4.8vw, 3.5rem);
+      font-weight: 600;
+      margin: 16px 0 14px;
+    }
+
+    .sec-head p {
+      color: var(--gray-mid);
+      font-size: 1.05rem;
+      font-weight: 300;
+    }
+
+    /* ============================================================
+     2 · ÁREAS DE ACTUACIÓN — tarjetas iguales y alineadas
+     ============================================================ */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    @media(max-width:920px) {
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media(max-width:600px) {
+      .cards {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      aspect-ratio: 3 / 4;
+      min-height: 420px;
+      border-radius: 24px;
+      overflow: hidden;
+      isolation: isolate;
+      background: #0c1320;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 1px 2px rgba(16, 24, 40, .06),
+        0 10px 28px -12px rgba(8, 20, 40, .28),
+        inset 0 1px 0 rgba(255, 255, 255, .22);
+      transition:
+        transform .5s cubic-bezier(.25, 1, .5, 1),
+        box-shadow .5s cubic-bezier(.25, 1, .5, 1),
+        border-color .5s cubic-bezier(.25, 1, .5, 1);
+    }
+
+    /* will-change solo al interactuar: la capa de compositor se crea justo
+       cuando hace falta, en lugar de mantenerla viva siempre (3 cards) */
+    .card:hover {
+      will-change: transform;
+      transform: translateY(-8px);
+      border-color: rgba(124, 227, 242, .45);
+      box-shadow:
+        0 12px 20px -8px rgba(0, 132, 255, .18),
+        0 30px 50px -14px rgba(8, 20, 40, .45),
+        inset 0 1px 0 rgba(255, 255, 255, .28);
+    }
+
+    @media(max-width:600px) {
+      .card {
+        aspect-ratio: 4 / 5;
+      }
+    }
+
+    /* Reflejo de luz que sigue al cursor — brillo de cristal */
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      border-radius: inherit;
+      background: radial-gradient(240px circle at var(--x, 0px) var(--y, 0px),
+          rgba(124, 227, 242, .16) 0%,
+          rgba(0, 132, 255, .05) 45%,
+          transparent 72%);
+      transition: opacity .5s cubic-bezier(.25, 1, .5, 1);
+    }
+
+    .card:hover::after {
+      opacity: 1;
+    }
+
+    /* Barra de acento superior — aparece en hover */
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 2;
+      background: linear-gradient(90deg, var(--blue-corp), var(--blue-trans), var(--cyan-bright));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .45s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .card:hover::before {
+      transform: scaleX(1);
+    }
+
+    /* La imagen ocupa toda la card */
+    .card-media {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform .7s cubic-bezier(.2, .7, .2, 1);
+    }
+
+    .card:hover .card-media img {
+      transform: scale(1.06);
+    }
+
+    /* Glass progresivo — blur que se intensifica hacia la base */
+    .card-media::before {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 58%;
+      z-index: 1;
+      backdrop-filter: blur(18px) saturate(1.25);
+      -webkit-backdrop-filter: blur(18px) saturate(1.25);
+      mask-image: linear-gradient(to top, #000 32%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to top, #000 32%, transparent 100%);
+      pointer-events: none;
+    }
+
+    /* Difuminado a negro para garantizar la lectura del texto */
+    .card-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(to top,
+          rgba(5, 10, 20, .88) 0%,
+          rgba(5, 10, 20, .58) 30%,
+          rgba(5, 10, 20, .18) 55%,
+          transparent 75%);
+      transition: opacity .5s cubic-bezier(.25, 1, .5, 1);
+      pointer-events: none;
+    }
+
+    .badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 2;
+      background: rgba(255, 255, 255, .62);
+      backdrop-filter: blur(10px) saturate(1.4);
+      -webkit-backdrop-filter: blur(10px) saturate(1.4);
+      border: 1px solid rgba(255, 255, 255, .65);
+      color: var(--blue-corp);
+      font-family: var(--f-body);
+      font-weight: 600;
+      font-size: .72rem;
+      letter-spacing: .03em;
+      padding: 6px 13px;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(0, 132, 255, .15), inset 0 1px 0 rgba(255, 255, 255, .7);
+    }
+
+    /* Texto superpuesto en la parte inferior de la foto */
+    .card-body {
+      position: relative;
+      z-index: 2;
+      margin-top: auto;
+      padding: 0 26px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform .5s cubic-bezier(.25, 1, .5, 1);
+    }
+
+    .card:hover .card-body {
+      transform: translateY(-4px);
+    }
+
+    .card-area {
+      font-family: var(--f-body);
+      font-size: .7rem;
+      color: var(--cyan-bright);
+      font-weight: 600;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Pequeña línea de acento antes del área */
+    .card-area::before {
+      content: "";
+      width: 22px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--cyan-bright), rgba(124, 227, 242, 0));
+      flex: 0 0 auto;
+    }
+
+    .card h3 {
+      font-family: var(--f-serif);
+      font-weight: 500;
+      font-size: 1.5rem;
+      line-height: 1.18;
+      color: #fff;
+      text-shadow: 0 1px 12px rgba(5, 10, 20, .35);
+      /* Reserva 2 líneas para que los títulos queden alineados entre cards */
+      min-height: 2.36em;
+    }
+
+    .card p {
+      color: rgba(255, 255, 255, .78);
+      font-size: .94rem;
+      font-weight: 300;
+      line-height: 1.55;
+      text-shadow: 0 1px 8px rgba(5, 10, 20, .3);
+      /* Reserva 4 líneas para que los bloques de texto ocupen lo mismo */
+      min-height: 6.2em;
+    }
+
+    @media(max-width:600px) {
+      .card p {
+        min-height: 4.65em;
+        /* 3 líneas: en columna única el texto cabe en menos */
+      }
+
+      /* Blur más ligero en móvil: mismo aspecto, mucho menos coste de GPU */
+      .card-media::before {
+        backdrop-filter: blur(10px) saturate(1.2);
+        -webkit-backdrop-filter: blur(10px) saturate(1.2);
+      }
+    }
+
+    /* ============================================================
+     3 · CÓMO TRABAJAMOS — línea temporal vertical en zigzag
+     ============================================================ */
+    .timeline {
+      position: relative;
+      max-width: 920px;
+      margin: 30px auto 0;
+      padding: 20px 0;
+    }
+
+    .tl-rail {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      transform: translateX(-50%);
+      background: var(--border);
+      border-radius: 2px;
+    }
+
+    .tl-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 0;
+      background: linear-gradient(180deg, var(--cyan-bright), var(--cyan));
+      border-radius: 2px;
+      box-shadow: 0 0 16px rgba(124, 227, 242, .8);
+    }
+
+    .tl-fill::after {
+      content: "";
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: var(--cyan-bright);
+      box-shadow: 0 0 0 5px rgba(124, 227, 242, .28);
+    }
+
+    .tl-step {
+      position: relative;
+      width: 50%;
+      padding: 28px 52px;
+    }
+
+    .tl-step:nth-child(odd) {
+      left: 0;
+      text-align: right;
+    }
+
+    .tl-step:nth-child(even) {
+      left: 50%;
+      text-align: left;
+    }
+
+    /* Número enorme de fondo — marca de agua */
+    .tl-step::before {
+      content: attr(data-n);
+      position: absolute;
+      top: -18px;
+      font-family: var(--f-display);
+      font-weight: 700;
+      font-size: clamp(92px, 13vw, 158px);
+      line-height: 1;
+      color: rgba(0, 132, 255, .05);
+      -webkit-text-stroke: 1.6px rgba(0, 132, 255, .18);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .tl-step:nth-child(odd)::before {
+      right: 36px;
+    }
+
+    .tl-step:nth-child(even)::before {
+      left: 36px;
+    }
+
+    .tl-step>* {
+      position: relative;
+      z-index: 1;
+    }
+
+    .tl-step .tl-dot {
+      position: absolute;
+      top: 38px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue-corp), var(--cyan-bright));
+      box-shadow: 0 0 0 4px rgba(0, 132, 255, .15);
+      z-index: 2;
+    }
+
+    .tl-step:nth-child(odd) .tl-dot {
+      right: -10px;
+    }
+
+    .tl-step:nth-child(even) .tl-dot {
+      left: -10px;
+    }
+
+    .tl-num {
+      font-family: var(--f-display);
+      font-weight: 700;
+      font-size: 1rem;
+      line-height: 1;
+      color: var(--blue-corp);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .tl-step:nth-child(odd) .tl-num {
+      justify-content: flex-end;
+    }
+
+    .tl-ico {
+      width: 28px;
+      height: 28px;
+      flex: 0 0 auto;
+    }
+
+    .tl-ico svg {
+      width: 100%;
+      height: 100%;
+      fill: none;
+      stroke: var(--blue-corp);
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .tl-step h3 {
+      font-size: 1.45rem;
+      margin: 10px 0 10px;
+    }
+
+    .tl-step p {
+      color: var(--gray-mid);
+      font-size: .97rem;
+      font-weight: 300;
+      max-width: 32ch;
+      line-height: 1.7;
+    }
+
+    .tl-step:nth-child(odd) p {
+      margin-left: auto;
+    }
+
+    @media(max-width:680px) {
+      .tl-rail {
+        left: 18px;
+      }
+
+      .tl-step {
+        width: 100%;
+        left: 0 !important;
+        text-align: left !important;
+        padding: 22px 0 22px 52px;
+      }
+
+      .tl-step:nth-child(odd) .tl-dot,
+      .tl-step:nth-child(even) .tl-dot {
+        left: 10px;
+        right: auto;
+      }
+
+      .tl-step:nth-child(odd) .tl-num {
+        justify-content: flex-start;
+      }
+
+      .tl-step:nth-child(odd) p {
+        margin-left: 0;
+      }
+    }
+
+    /* ============================================================
+     4 · ¿POR QUÉ FERGO? — fondo gris claro, bento box
+     ============================================================ */
+    .why {
+      position: relative;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .why .wrap {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ----- Carrusel (Embla) ----- */
+    .embla {
+      position: relative;
+    }
+
+    .embla__viewport {
+      overflow: hidden;
+      padding-block: 40px;
+      margin-block: -40px;
+      padding-inline: 20px;
+      margin-inline: -20px;
+    }
+
+    .embla__container {
+      display: flex;
+      touch-action: pan-y pinch-zoom;
+      margin-left: -22px;
+    }
+
+    .embla__slide {
+      flex: 0 0 100%;
+      min-width: 0;
+      padding-left: 22px;
+    }
+
+    @media(min-width:640px) {
+      .embla__slide {
+        flex: 0 0 50%;
+      }
+    }
+
+    @media(min-width:1000px) {
+      .embla__slide {
+        flex: 0 0 33.3333%;
+      }
+    }
+
+    /* Fallback si Embla no carga: scroll nativo con snap */
+    .embla.is-fallback .embla__viewport {
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+    }
+
+    .embla.is-fallback .embla__slide {
+      scroll-snap-align: start;
+    }
+
+    /* Tarjeta del carrusel — diseño premium */
+    .why-card {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      height: 100%;
+      min-height: 320px;
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(14px) saturate(1.2);
+      -webkit-backdrop-filter: blur(14px) saturate(1.2);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: 24px;
+      padding: 40px 36px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      box-shadow:
+        0 1px 2px rgba(16, 24, 40, .03),
+        0 4px 12px rgba(0, 132, 255, .03);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition:
+        transform 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+        box-shadow 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+        border-color 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+        background-color 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    /* Foco interactivo que sigue al ratón */
+    .why-card-spotlight {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(220px circle at var(--x, 0px) var(--y, 0px),
+          rgba(124, 227, 242, 0.16) 0%,
+          rgba(0, 132, 255, 0.05) 50%,
+          transparent 100%);
+      transition: opacity 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .why-card:hover .why-card-spotlight {
+      opacity: 1;
+    }
+
+    /* Barra de acento superior — revela en hover */
+    .why-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 2;
+      background: linear-gradient(90deg, var(--blue-corp), var(--blue-trans), var(--cyan-bright));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .55s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .why-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    /* Número grande de fondo — marca de agua decorativa */
+    .why-card::after {
+      content: attr(data-num);
+      position: absolute;
+      bottom: 16px;
+      right: 24px;
+      z-index: 0;
+      font-family: var(--f-display);
+      font-weight: 700;
+      font-size: 5.5rem;
+      line-height: 1;
+      color: transparent;
+      -webkit-text-stroke: 1.2px rgba(0, 132, 255, .08);
+      pointer-events: none;
+      transition: -webkit-text-stroke-color .5s ease, transform .6s cubic-bezier(0.25, 1, 0.5, 1), opacity .5s ease;
+      opacity: .7;
+    }
+
+    /* Resplandor decorativo de esquina */
+    .why-card-glow {
+      position: absolute;
+      top: -30%;
+      right: -30%;
+      width: 60%;
+      height: 60%;
+      border-radius: 50%;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(0, 132, 255, .08) 0%, transparent 70%);
+      transition: opacity .6s ease, transform .6s ease;
+      opacity: 0;
+      transform: scale(.8);
+    }
+
+    .why-card:hover .why-card-glow {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Estados de hover de la tarjeta — will-change solo al interactuar */
+    .why-card:hover {
+      will-change: transform;
+      transform: translateY(-8px);
+      background-color: rgba(255, 255, 255, 0.85);
+      border-color: rgba(0, 132, 255, .32);
+      box-shadow:
+        0 12px 20px -8px rgba(0, 132, 255, .12),
+        0 24px 35px -10px rgba(0, 132, 255, .18);
+    }
+
+    .why-card:hover::after {
+      -webkit-text-stroke-color: rgba(0, 132, 255, .25);
+      opacity: 1;
+      transform: translate(-12px, -6px) scale(1.06);
+    }
+
+    /* Z-index del contenido */
+    .why-card>* {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Icono */
+    .why-card .b-ico {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(140deg, var(--blue-corp) 0%, var(--blue-trans) 60%, var(--cyan-bright) 100%);
+      box-shadow:
+        0 6px 16px rgba(0, 132, 255, .25),
+        inset 0 1px 0 rgba(255, 255, 255, .30);
+      transition: transform .5s cubic-bezier(.2, .7, .2, 1), box-shadow .5s ease;
+    }
+
+    .why-card:hover .b-ico {
+      transform: translateY(-3px) scale(1.06) rotate(-3deg);
+      box-shadow:
+        0 10px 28px rgba(0, 132, 255, .35),
+        inset 0 1px 0 rgba(255, 255, 255, .30);
+    }
+
+    .why-card .b-ico svg {
+      width: 26px;
+      height: 26px;
+      fill: none;
+      stroke: #fff;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Etiqueta de número */
+    .why-card .b-num {
+      display: inline-block;
+      margin-top: 22px;
+      font-family: var(--f-body);
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--blue-corp);
+      opacity: .75;
+      transition: opacity .4s ease;
+    }
+
+    .why-card:hover .b-num {
+      opacity: 1;
+    }
+
+    /* Bloque de texto */
+    .why-card .b-txt {
+      margin-top: 8px;
+      flex: 1;
+    }
+
+    .why-card h3 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin: 0 0 10px;
+      letter-spacing: -.01em;
+      color: var(--graphite);
+      transition: color .4s ease;
+    }
+
+    .why-card:hover h3 {
+      color: var(--blue-deep);
+    }
+
+    .why-card p {
+      color: var(--gray-mid);
+      font-size: .96rem;
+      font-weight: 300;
+      line-height: 1.72;
+    }
+
+    /* Controles: puntos (centrados) + flechas (derecha) */
+    .embla__controls {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 18px;
+      margin-top: 34px;
+    }
+
+    .embla__dots {
+      grid-column: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+    }
+
+    .embla__dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      padding: 0;
+      cursor: pointer;
+      background: var(--border);
+      border: none;
+      transition: width .35s ease, background .35s ease;
+    }
+
+    .embla__dot.is-active {
+      width: 26px;
+      background: linear-gradient(90deg, var(--blue-corp), var(--cyan-bright));
+    }
+
+    .embla__arrows {
+      grid-column: 3;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .embla__controls {
+        display: flex;
+        flex-direction: column-reverse;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .embla__dots {
+        margin-inline: auto;
+      }
+
+      .embla__arrows {
+        justify-content: center;
+        width: 100%;
+      }
+    }
+
+    /* Glass más ligero en móvil: durante el swipe, 6 tarjetas con backdrop-filter
+       en movimiento son muy costosas de repintar; mismo aspecto, menos GPU. */
+    @media (max-width: 740px) {
+      .why-card {
+        backdrop-filter: blur(8px) saturate(1.15);
+        -webkit-backdrop-filter: blur(8px) saturate(1.15);
+      }
+    }
+
+    .embla__btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--blue-corp);
+      box-shadow: 0 6px 18px rgba(16, 24, 40, .08);
+      cursor: pointer;
+      transition: background .3s ease, color .3s ease, border-color .3s ease, transform .2s ease;
+    }
+
+    .embla__btn:hover {
+      background: var(--blue-corp);
+      border-color: var(--blue-corp);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .embla__btn:active {
+      transform: translateY(0);
+    }
+
+    .embla__btn svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+
+    /* ============================================================
+     6 · FOOTER — blanco, separador cian, texto grafito
+     ============================================================ */
+    footer {
+      background: #00050d;
+      border-top: 1px solid rgba(255, 255, 255, .10);
+      padding: 70px 0 30px;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    footer .wrap {
+      position: relative;
+      z-index: 3;
+    }
+
+    .foot-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 34px;
+      align-items: flex-start;
+    }
+
+    .foot-brand {
+      max-width: 380px;
+    }
+
+    .foot-brand .brand {
+      margin-bottom: 16px;
+    }
+
+    .foot-brand .brand-txt {
+      color: #fff;
+    }
+
+    .foot-brand .brand-txt span {
+      color: var(--cyan-bright);
+    }
+
+    .foot-brand p {
+      color: rgba(255, 255, 255, .72);
+      font-size: .96rem;
+      font-weight: 300;
+    }
+
+    .foot-note {
+      color: var(--cyan-bright);
+      font-weight: 500;
+      margin-top: 14px;
+      font-size: .96rem;
+    }
+
+    .foot-cols {
+      display: flex;
+      gap: 64px;
+      flex-wrap: wrap;
+    }
+
+    .foot-col h4 {
+      font-family: var(--f-body);
+      font-size: .78rem;
+      margin-bottom: 16px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .55);
+      font-weight: 600;
+    }
+
+    .foot-col a {
+      display: block;
+      color: rgba(255, 255, 255, .72);
+      font-size: .92rem;
+      margin-bottom: 10px;
+      font-weight: 300;
+      transition: color .25s;
+    }
+
+    .foot-col a:hover {
+      color: var(--cyan-bright);
+    }
+
+    .copyright {
+      margin-top: 46px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255, 255, 255, .12);
+      text-align: center;
+      color: rgba(255, 255, 255, .55);
+      font-size: .85rem;
+    }
+
+    @media(max-width:740px) {
+      #sobre .wrap>div {
+        grid-template-columns: 1fr !important;
+        gap: 28px !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+
+      html {
+        scroll-behavior: auto;
+      }
+
+      .scroll-progress {
+        transform: scaleX(1) !important;
+      }
+    }
+
+    /* ============================================================
+     NAV · zona derecha (enlaces + switch de tema)
+     ============================================================ */
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: clamp(20px, 3vw, 34px);
+    }
+
+    /* ============================================================
+     SWITCH TEMA CLARO / OSCURO (sol ↔ luna)
+     ============================================================ */
+    .theme-switch {
+      --toggle-size: 10px;
+      --container-width: 5.625em;
+      --container-height: 2.5em;
+      --container-radius: 6.25em;
+      --container-light-bg: #3D7EAE;
+      --container-night-bg: #1D1F2C;
+      --circle-container-diameter: 3.375em;
+      --sun-moon-diameter: 2.125em;
+      --sun-bg: #ECCA2F;
+      --moon-bg: #C4C9D1;
+      --spot-color: #959DB1;
+      --circle-container-offset: calc((var(--circle-container-diameter) - var(--container-height)) / 2 * -1);
+      --stars-color: #fff;
+      --clouds-color: #F3FDFF;
+      --back-clouds-color: #AACADF;
+      --switch-transition: .5s cubic-bezier(0, -0.02, 0.4, 1.25);
+      --circle-transition: .3s cubic-bezier(0, -0.02, 0.35, 1.17);
+      display: inline-flex;
+      flex: 0 0 auto;
+    }
+
+    .theme-switch, .theme-switch *, .theme-switch *::before, .theme-switch *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-size: var(--toggle-size);
+    }
+
+    .theme-switch__container {
+      width: var(--container-width);
+      height: var(--container-height);
+      background-color: var(--container-light-bg);
+      border-radius: var(--container-radius);
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0em -0.062em 0.062em rgba(0, 0, 0, 0.25), 0em 0.062em 0.125em rgba(255, 255, 255, 0.94);
+      transition: var(--switch-transition);
+      position: relative;
+    }
+
+    .theme-switch__container::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      box-shadow: 0em 0.05em 0.187em rgba(0, 0, 0, 0.25) inset, 0em 0.05em 0.187em rgba(0, 0, 0, 0.25) inset;
+      border-radius: var(--container-radius);
+    }
+
+    .theme-switch__checkbox {
+      display: none;
+    }
+
+    .theme-switch__circle-container {
+      width: var(--circle-container-diameter);
+      height: var(--circle-container-diameter);
+      background-color: rgba(255, 255, 255, 0.1);
+      position: absolute;
+      left: var(--circle-container-offset);
+      top: var(--circle-container-offset);
+      border-radius: var(--container-radius);
+      box-shadow: inset 0 0 0 3.375em rgba(255, 255, 255, 0.1), inset 0 0 0 3.375em rgba(255, 255, 255, 0.1), 0 0 0 0.625em rgba(255, 255, 255, 0.1), 0 0 0 1.25em rgba(255, 255, 255, 0.1);
+      display: flex;
+      transition: var(--circle-transition);
+      pointer-events: none;
+    }
+
+    .theme-switch__sun-moon-container {
+      pointer-events: auto;
+      position: relative;
+      z-index: 2;
+      width: var(--sun-moon-diameter);
+      height: var(--sun-moon-diameter);
+      margin: auto;
+      border-radius: var(--container-radius);
+      background-color: var(--sun-bg);
+      box-shadow: 0.062em 0.062em 0.062em 0em rgba(254, 255, 239, 0.61) inset, 0em -0.062em 0.062em 0em #a1872a inset;
+      filter: drop-shadow(0.062em 0.125em 0.125em rgba(0, 0, 0, 0.25)) drop-shadow(0em 0.062em 0.125em rgba(0, 0, 0, 0.25));
+      overflow: hidden;
+      transition: var(--switch-transition);
+    }
+
+    .theme-switch__moon {
+      transform: translateX(100%);
+      width: 100%;
+      height: 100%;
+      background-color: var(--moon-bg);
+      border-radius: inherit;
+      box-shadow: 0.062em 0.062em 0.062em 0em rgba(254, 255, 239, 0.61) inset, 0em -0.062em 0.062em 0em #969696 inset;
+      transition: var(--switch-transition);
+      position: relative;
+    }
+
+    .theme-switch__spot {
+      position: absolute;
+      top: 0.75em;
+      left: 0.312em;
+      width: 0.75em;
+      height: 0.75em;
+      border-radius: var(--container-radius);
+      background-color: var(--spot-color);
+      box-shadow: 0em 0.0312em 0.062em rgba(0, 0, 0, 0.25) inset;
+    }
+
+    .theme-switch__spot:nth-of-type(2) {
+      width: 0.375em;
+      height: 0.375em;
+      top: 0.937em;
+      left: 1.375em;
+    }
+
+    .theme-switch__spot:nth-last-of-type(3) {
+      width: 0.25em;
+      height: 0.25em;
+      top: 0.312em;
+      left: 0.812em;
+    }
+
+    .theme-switch__clouds {
+      width: 1.25em;
+      height: 1.25em;
+      background-color: var(--clouds-color);
+      border-radius: var(--container-radius);
+      position: absolute;
+      bottom: -0.625em;
+      left: 0.312em;
+      box-shadow: 0.937em 0.312em var(--clouds-color), -0.312em -0.312em var(--back-clouds-color), 1.437em 0.375em var(--clouds-color), 0.5em -0.125em var(--back-clouds-color), 2.187em 0 var(--clouds-color), 1.25em -0.062em var(--back-clouds-color), 2.937em 0.312em var(--clouds-color), 2em -0.312em var(--back-clouds-color), 3.625em -0.062em var(--clouds-color), 2.625em 0em var(--back-clouds-color), 4.5em -0.312em var(--clouds-color), 3.375em -0.437em var(--back-clouds-color), 4.625em -1.75em 0 0.437em var(--clouds-color), 4em -0.625em var(--back-clouds-color), 4.125em -2.125em 0 0.437em var(--back-clouds-color);
+      transition: 0.5s cubic-bezier(0, -0.02, 0.4, 1.25);
+    }
+
+    .theme-switch__stars-container {
+      position: absolute;
+      color: var(--stars-color);
+      top: -100%;
+      left: 0.312em;
+      width: 2.75em;
+      height: auto;
+      transition: var(--switch-transition);
+    }
+
+    /* acciones del switch */
+    .theme-switch__checkbox:checked + .theme-switch__container {
+      background-color: var(--container-night-bg);
+    }
+
+    .theme-switch__checkbox:checked + .theme-switch__container .theme-switch__circle-container {
+      left: calc(100% - var(--circle-container-offset) - var(--circle-container-diameter));
+    }
+
+    .theme-switch__checkbox:checked + .theme-switch__container .theme-switch__circle-container:hover {
+      left: calc(100% - var(--circle-container-offset) - var(--circle-container-diameter) - 0.187em);
+    }
+
+    .theme-switch__circle-container:hover {
+      left: calc(var(--circle-container-offset) + 0.187em);
+    }
+
+    .theme-switch__checkbox:checked + .theme-switch__container .theme-switch__moon {
+      transform: translate(0);
+    }
+
+    .theme-switch__checkbox:checked + .theme-switch__container .theme-switch__clouds {
+      bottom: -4.062em;
+    }
+
+    .theme-switch__checkbox:checked + .theme-switch__container .theme-switch__stars-container {
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    @media (max-width: 480px) {
+      .theme-switch { --toggle-size: 8px; }
+    }
+
+    /* ============================================================
+     MODO OSCURO — variables + superficies
+     ============================================================ */
+    [data-theme="dark"] {
+      --graphite: #e9eef6;      /* texto principal */
+      --gray-mid: #9aa6b8;      /* texto secundario */
+      --gray-soft: #11192a;
+      --border: rgba(255, 255, 255, .12);
+    }
+
+    /* transición suave al cambiar de tema */
+    body,
+    .why,
+    header.nav.scrolled {
+      transition: background-color .5s ease, color .5s ease, border-color .5s ease;
+    }
+
+    [data-theme="dark"] body {
+      background: #0a0e17;
+      color: var(--graphite);
+    }
+
+    /* Nav blanco → nav oscuro translúcido */
+    [data-theme="dark"] header.nav.scrolled {
+      background: rgba(12, 17, 29, .82);
+      border-bottom-color: rgba(255, 255, 255, .10);
+    }
+
+    /* Sección "¿Por qué FERGO?" (era #fff) */
+    [data-theme="dark"] .why {
+      background: #0a0e17;
+    }
+
+    [data-theme="dark"] .divider-track {
+      background: rgba(255, 255, 255, .10);
+    }
+
+    /* Eyebrow */
+    [data-theme="dark"] .eyebrow {
+      background: rgba(0, 132, 255, .15);
+      color: var(--cyan-bright);
+    }
+
+    /* Cards de servicios — borde y sombra adaptados al fondo oscuro */
+    [data-theme="dark"] .card {
+      border-color: rgba(255, 255, 255, .14);
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, .4),
+        0 10px 30px -12px rgba(0, 0, 0, .6),
+        inset 0 1px 0 rgba(255, 255, 255, .10);
+    }
+
+    [data-theme="dark"] .card:hover {
+      border-color: rgba(124, 227, 242, .45);
+      box-shadow:
+        0 12px 20px -8px rgba(0, 0, 0, .5),
+        0 26px 42px -12px rgba(0, 132, 255, .28),
+        inset 0 1px 0 rgba(255, 255, 255, .12);
+    }
+
+    /* Badge — chip de cristal oscuro */
+    [data-theme="dark"] .badge {
+      background: rgba(20, 28, 44, .55);
+      border-color: rgba(255, 255, 255, .18);
+      color: var(--cyan-bright);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .10);
+    }
+
+    /* Why-cards — glass oscuro */
+    [data-theme="dark"] .why-card {
+      background: rgba(255, 255, 255, .05);
+      border-color: rgba(255, 255, 255, .10);
+    }
+
+    [data-theme="dark"] .why-card:hover {
+      background-color: rgba(255, 255, 255, .08);
+      border-color: rgba(0, 132, 255, .45);
+    }
+
+    [data-theme="dark"] .why-card p {
+      color: var(--gray-mid);
+    }
+
+    [data-theme="dark"] .why-card:hover h3 {
+      color: var(--cyan-bright);
+    }
+
+    [data-theme="dark"] .why-card::after {
+      -webkit-text-stroke-color: rgba(124, 227, 242, .14);
+    }
+
+    /* Números grandes de la timeline */
+    [data-theme="dark"] .tl-step::before {
+      color: rgba(124, 227, 242, .05);
+      -webkit-text-stroke-color: rgba(124, 227, 242, .20);
+    }
+
+    /* Botones del carrusel */
+    [data-theme="dark"] .embla__btn {
+      background: rgba(255, 255, 255, .06);
+      border-color: rgba(255, 255, 255, .14);
+      color: var(--cyan-bright);
+    }
+
+    [data-theme="dark"] .embla__btn:hover {
+      background: var(--blue-corp);
+      border-color: var(--blue-corp);
+      color: #fff;
+    }
+
+    /* Párrafo destacado (inline) de la sección "Sobre Fergo" */
+    [data-theme="dark"] #sobre p:first-of-type {
+      color: #d6deea !important;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Barra de progreso de scroll -->
+  <div class="scroll-progress" id="scrollProgress"></div>
+
+  <!-- ============================ NAV ============================ -->
+  <header class="nav" id="nav">
+    <a href="#hero" class="brand">
+      <img src="FERGO_LOGO.png" alt="FERGO Capital" />
+      <span class="brand-txt">FERGO<span> Capital</span></span>
+    </a>
+    <div class="nav-right">
+      <nav class="nav-links" id="navLinks">
+        <span id="navPill" aria-hidden="true"></span>
+        <a href="#sobre"><span>Sobre Fergo</span></a>
+        <a href="#servicios"><span>Servicios</span></a>
+        <a href="#metodologia"><span>Cómo trabajamos</span></a>
+        <a href="#valores"><span>¿Por qué FERGO?</span></a>
+      </nav>
+
+      <!-- Switch tema claro/oscuro -->
+      <label class="theme-switch" title="Cambiar modo claro / oscuro">
+        <input type="checkbox" class="theme-switch__checkbox" id="themeToggle"
+          aria-label="Cambiar entre modo claro y oscuro" />
+        <div class="theme-switch__container">
+          <div class="theme-switch__clouds"></div>
+          <div class="theme-switch__stars-container">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 55" fill="none">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M135.831 3.00688C135.055 3.85027 134.111 4.29946 133 4.35447C134.111 4.40947 135.055 4.85867 135.831 5.71123C136.607 6.55462 136.996 7.56303 136.996 8.72727C136.996 7.95722 137.172 7.25134 137.525 6.59129C137.886 5.93124 138.372 5.39954 138.98 5.00535C139.598 4.60199 140.268 4.39114 141 4.35447C139.88 4.2903 138.936 3.85027 138.16 3.00688C137.384 2.16348 136.996 1.16425 136.996 0C136.996 1.16425 136.607 2.16348 135.831 3.00688ZM31 23.3545C32.1114 23.2995 33.0551 22.8503 33.8313 22.0069C34.6075 21.1635 34.9956 20.1642 34.9956 19C34.9956 20.1642 35.3837 21.1635 36.1599 22.0069C36.9361 22.8503 37.8798 23.2903 39 23.3545C38.2679 23.3911 37.5976 23.602 36.9802 24.0053C36.3716 24.3995 35.8864 24.9312 35.5248 25.5913C35.172 26.2513 34.9956 26.9572 34.9956 27.7273C34.9956 26.563 34.6075 25.5546 33.8313 24.7112C33.0551 23.8587 32.1114 23.4095 31 23.3545ZM0 36.3545C1.11136 36.2995 2.05513 35.8503 2.83131 35.0069C3.6075 34.1635 3.99559 33.1642 3.99559 32C3.99559 33.1642 4.38368 34.1635 5.15987 35.0069C5.93605 35.8503 6.87982 36.2903 8 36.3545C7.26792 36.3911 6.59757 36.602 5.98015 37.0053C5.37155 37.3995 4.88644 37.9312 4.52481 38.5913C4.172 39.2513 3.99559 39.9572 3.99559 40.7273C3.99559 39.563 3.6075 38.5546 2.83131 37.7112C2.05513 36.8587 1.11136 36.4095 0 36.3545ZM56.8313 24.0069C56.0551 24.8503 55.1114 25.2995 54 25.3545C55.1114 25.4095 56.0551 25.8587 56.8313 26.7112C57.6075 27.5546 57.9956 28.563 57.9956 29.7273C57.9956 28.9572 58.172 28.2513 58.5248 27.5913C58.8864 26.9312 59.3716 26.3995 59.9802 26.0053C60.5976 25.602 61.2679 25.3911 62 25.3545C60.8798 25.2903 59.9361 24.8503 59.1599 24.0069C58.3837 23.1635 57.9956 22.1642 57.9956 21C57.9956 22.1642 57.6075 23.1635 56.8313 24.0069ZM81 25.3545C82.1114 25.2995 83.0551 24.8503 83.8313 24.0069C84.6075 23.1635 84.9956 22.1642 84.9956 21C84.9956 22.1642 85.3837 23.1635 86.1599 24.0069C86.9361 24.8503 87.8798 25.2903 89 25.3545C88.2679 25.3911 87.5976 25.602 86.9802 26.0053C86.3716 26.3995 85.8864 26.9312 85.5248 27.5913C85.172 28.2513 84.9956 28.9572 84.9956 29.7273C84.9956 28.563 84.6075 27.5546 83.8313 26.7112C83.0551 25.8587 82.1114 25.4095 81 25.3545ZM136 36.3545C137.111 36.2995 138.055 35.8503 138.831 35.0069C139.607 34.1635 139.996 33.1642 139.996 32C139.996 33.1642 140.384 34.1635 141.16 35.0069C141.936 35.8503 142.88 36.2903 144 36.3545C143.268 36.3911 142.598 36.602 141.98 37.0053C141.372 37.3995 140.886 37.9312 140.525 38.5913C140.172 39.2513 139.996 39.9572 139.996 40.7273C139.996 39.563 139.607 38.5546 138.831 37.7112C138.055 36.8587 137.111 36.4095 136 36.3545ZM101.831 49.0069C101.055 49.8503 100.111 50.2995 99 50.3545C100.111 50.4095 101.055 50.8587 101.831 51.7112C102.607 52.5546 102.996 53.563 102.996 54.7273C102.996 53.9572 103.172 53.2513 103.525 52.5913C103.886 51.9312 104.372 51.3995 104.98 51.0053C105.598 50.602 106.268 50.3911 107 50.3545C105.88 50.2903 104.936 49.8503 104.16 49.0069C103.384 48.1635 102.996 47.1642 102.996 46C102.996 47.1642 102.607 48.1635 101.831 49.0069Z" fill="currentColor"></path>
+            </svg>
+          </div>
+          <div class="theme-switch__circle-container">
+            <div class="theme-switch__sun-moon-container">
+              <div class="theme-switch__moon">
+                <div class="theme-switch__spot"></div>
+                <div class="theme-switch__spot"></div>
+                <div class="theme-switch__spot"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </label>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="navLinks">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================ 1 · HERO ============================ -->
+  <section class="hero" id="hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="hero-shader" id="shader-hero-root" aria-hidden="true"></div>
+    <div class="hero-veil" aria-hidden="true"></div>
+
+    <div class="wrap">
+      <span class="eyebrow" data-hero>Servicios corporativos · FERGO Capital</span>
+      <h1 data-hero>Dirección estratégica y gestión de <span class="hl">recursos humanos</span></h1>
+      <p class="lead" data-hero>En Fergo ayudamos a las organizaciones a optimizar su estructura corporativa mediante
+        soluciones integrales de dirección, gestión operativa y recursos humanos.</p>
+      <div class="hero-actions" data-hero>
+        <a href="#servicios" class="star-btn star-btn--primary" data-star-btn>
+          <div class="star-btn__light"></div>
+          <div class="star-btn__bg" aria-hidden="true">
+            <svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g clip-path="url(#starClip1)"><path d="M32.34 26.68a.66.66 0 1 0-1.32 0 .66.66 0 0 0 1.32 0Z" fill="rgba(58,174,235,.5)"/><path fill-rule="evenodd" clip-rule="evenodd" d="M56.1 3.96a.66.66 0 1 1 0 1.32.66.66 0 0 1 0-1.32ZM40.26 17.16a.66.66 0 1 1 0 1.32.66.66 0 0 1 0-1.32ZM74.58 5.28a.66.66 0 1 1 0 1.32.66.66 0 0 1 0-1.32ZM21.66 33.52a.66.66 0 1 1 0 1.32.66.66 0 0 1 0-1.32ZM8.16 32.86a.66.66 0 1 0-1.32 0 .66.66 0 0 0 1.32 0ZM7.5 23.68a.66.66 0 1 1 0 1.32.66.66 0 0 1 0-1.32ZM19.32 18.48a.66.66 0 1 0-1.32 0 .66.66 0 0 0 1.32 0ZM5.66 11.84a.66.66 0 1 1 0 1.32.66.66 0 0 1 0-1.32ZM35.16 35.5a.66.66 0 1 0-1.32 0 .66.66 0 0 0 1.32 0ZM53.5 36.18a.66.66 0 1 1 0 1.32.66.66 0 0 1 0-1.32ZM48.5 28.66a.66.66 0 1 0-1.32 0 .66.66 0 0 0 1.32 0ZM60.34 27.34a.66.66 0 1 1 0 1.32.66.66 0 0 1 0-1.32ZM56.284 16.5a.66.66 0 1 0-1.32 0 .66.66 0 0 0 1.32 0ZM46.2 7.26a.66.66 0 1 0-1.32 0 .66.66 0 0 0 1.32 0ZM33 9.34a.66.66 0 1 0-1.32 0 .66.66 0 0 0 1.32 0ZM16 4.856a.66.66 0 1 1 0 1.32.66.66 0 0 1 0-1.32ZM69.66 21.16a.66.66 0 1 0-1.32 0 .66.66 0 0 0 1.32 0ZM80.52 15.18a.66.66 0 1 0-1.32 0 .66.66 0 0 0 1.32 0ZM85.66 24.34a.66.66 0 1 1 0 1.32.66.66 0 0 1 0-1.32ZM91.32 10a.66.66 0 1 0-1.32 0 .66.66 0 0 0 1.32 0Z" fill="rgba(0,132,255,.4)"/><rect width="138.6" height="46.2" fill="url(#starGrad1)" rx="0"/></g>
+              <defs>
+                <linearGradient id="starGrad1" x1="0" y1="0" x2="100" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#0656D2"/><stop offset=".5" stop-color="#0084FF"/><stop offset="1" stop-color="#3AAEEB"/></linearGradient>
+                <clipPath id="starClip1"><rect width="100" height="40" fill="white"/></clipPath>
+              </defs>
+            </svg>
+          </div>
+          <span class="star-btn__text">Ver servicios →</span>
+        </a>
+        <a href="#metodologia" class="star-btn star-btn--ghost" data-star-btn>
+          <div class="star-btn__light"></div>
+          <div class="star-btn__bg" aria-hidden="true">
+            <svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g clip-path="url(#starClip2)"><path d="M32.34 26.68a.66.66 0 1 0-1.32 0 .66.66 0 0 0 1.32 0Z" fill="rgba(124,227,242,.25)"/><path fill-rule="evenodd" clip-rule="evenodd" d="M56.1 3.96a.66.66 0 1 1 0 1.32.66.66 0 0 1 0-1.32ZM40.26 17.16a.66.66 0 1 1 0 1.32.66.66 0 0 1 0-1.32ZM74.58 5.28a.66.66 0 1 1 0 1.32.66.66 0 0 1 0-1.32ZM21.66 33.52a.66.66 0 1 1 0 1.32.66.66 0 0 1 0-1.32ZM8.16 32.86a.66.66 0 1 0-1.32 0 .66.66 0 0 0 1.32 0ZM7.5 23.68a.66.66 0 1 1 0 1.32.66.66 0 0 1 0-1.32ZM19.32 18.48a.66.66 0 1 0-1.32 0 .66.66 0 0 0 1.32 0ZM5.66 11.84a.66.66 0 1 1 0 1.32.66.66 0 0 1 0-1.32ZM35.16 35.5a.66.66 0 1 0-1.32 0 .66.66 0 0 0 1.32 0ZM53.5 36.18a.66.66 0 1 1 0 1.32.66.66 0 0 1 0-1.32ZM48.5 28.66a.66.66 0 1 0-1.32 0 .66.66 0 0 0 1.32 0ZM60.34 27.34a.66.66 0 1 1 0 1.32.66.66 0 0 1 0-1.32ZM56.284 16.5a.66.66 0 1 0-1.32 0 .66.66 0 0 0 1.32 0ZM46.2 7.26a.66.66 0 1 0-1.32 0 .66.66 0 0 0 1.32 0ZM33 9.34a.66.66 0 1 0-1.32 0 .66.66 0 0 0 1.32 0ZM16 4.856a.66.66 0 1 1 0 1.32.66.66 0 0 1 0-1.32ZM69.66 21.16a.66.66 0 1 0-1.32 0 .66.66 0 0 0 1.32 0ZM80.52 15.18a.66.66 0 1 0-1.32 0 .66.66 0 0 0 1.32 0ZM85.66 24.34a.66.66 0 1 1 0 1.32.66.66 0 0 1 0-1.32ZM91.32 10a.66.66 0 1 0-1.32 0 .66.66 0 0 0 1.32 0Z" fill="rgba(124,227,242,.18)"/><rect width="138.6" height="46.2" fill="url(#starGrad2)" rx="0"/></g>
+              <defs>
+                <linearGradient id="starGrad2" x1="0" y1="0" x2="100" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="rgba(0,5,13,.75)"/><stop offset=".5" stop-color="rgba(0,20,50,.7)"/><stop offset="1" stop-color="rgba(0,5,13,.75)"/></linearGradient>
+                <clipPath id="starClip2"><rect width="100" height="40" fill="white"/></clipPath>
+              </defs>
+            </svg>
+          </div>
+          <span class="star-btn__text">Cómo trabajamos</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scroll invitation (fixed — se adapta a cualquier resolución) -->
+  <a href="#sobre" class="scroll-hint" id="scrollHint" aria-label="Desplázate hacia abajo">
+    <div class="sh-mouse">
+      <div class="sh-wheel"></div>
+    </div>
+    <span>Scroll</span>
+  </a>
+
+  <div class="divider">
+    <div class="divider-track"><span class="divider-bar"></span></div>
+  </div>
+
+  <!-- ============================ SOBRE FERGO ============================ -->
+  <section class="sec" id="sobre" style="padding-top:clamp(60px,8vh,100px);padding-bottom:clamp(60px,8vh,100px)">
+    <!-- Infinite Grid Background -->
+    <div class="inf-grid-wrap" data-inf-grid aria-hidden="true">
+      <div class="inf-grid-layer inf-grid-base"><svg>
+          <defs>
+            <pattern id="grid-pat-sobre" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" stroke-width="1"
+                style="color:var(--gray-mid)" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#grid-pat-sobre)" />
+        </svg></div>
+      <div class="inf-grid-layer inf-grid-reveal" data-inf-reveal><svg>
+          <defs>
+            <pattern id="grid-pat-sobre-r" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" stroke-width="1"
+                style="color:var(--gray-mid)" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#grid-pat-sobre-r)" />
+        </svg></div>
+    </div>
+    <div class="wrap">
+      <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:clamp(40px,6vw,90px);align-items:start">
+        <div>
+          <span class="eyebrow">Sobre Fergo</span>
+          <h2 style="font-size:clamp(1.9rem,3.8vw,2.9rem);margin-top:16px;font-weight:600;max-width:16ch">Una gestión
+            profesional, estratégica y orientada a resultados</h2>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:22px;padding-top:8px">
+          <p style="color:#3a3a3a;font-size:1.04rem;font-weight:300;line-height:1.75">Fergo es una empresa especializada
+            en prestación de servicios corporativos de dirección y gestión de recursos humanos. Nuestro objetivo es
+            ayudar a las empresas a mejorar su funcionamiento interno mediante una gestión profesional, estratégica y
+            orientada a resultados.</p>
+          <p style="color:var(--gray-mid);font-size:1rem;font-weight:300;line-height:1.75">Contamos con experiencia en
+            planificación estratégica, supervisión operativa, organización empresarial y gestión de personal, ofreciendo
+            soluciones adaptadas a las necesidades reales de cada organización.</p>
+          <p style="color:var(--gray-mid);font-size:1rem;font-weight:300;line-height:1.75">Apostamos por un modelo de
+            trabajo cercano, transparente y eficiente, donde el capital humano y la correcta toma de decisiones son
+            pilares fundamentales para el crecimiento empresarial.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="sep-line" />
+
+  <!-- ============================ 2 · ÁREAS DE ACTUACIÓN ============================ -->
+  <section class="sec" id="servicios">
+    <!-- Infinite Grid Background -->
+    <div class="inf-grid-wrap" data-inf-grid aria-hidden="true">
+      <div class="inf-grid-layer inf-grid-base"><svg>
+          <defs>
+            <pattern id="grid-pat-serv" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" stroke-width="1"
+                style="color:var(--gray-mid)" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#grid-pat-serv)" />
+        </svg></div>
+      <div class="inf-grid-layer inf-grid-reveal" data-inf-reveal><svg>
+          <defs>
+            <pattern id="grid-pat-serv-r" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" stroke-width="1"
+                style="color:var(--gray-mid)" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#grid-pat-serv-r)" />
+        </svg></div>
+    </div>
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Nuestros servicios</span>
+        <h2 id="servTitle">Soluciones adaptadas a las necesidades reales de cada organización</h2>
+        <p>Diseño y desarrollo de estrategias empresariales, gestión de personas y supervisión operativa para impulsar
+          el crecimiento de tu empresa.</p>
+      </div>
+
+      <div class="cards" id="cards">
+        <article class="card">
+          <div class="card-media">
+            <img src="stone-floor-texture.jpg"
+              alt="Equipo de dirección corporativa en reunión luminosa" loading="lazy" decoding="async" style="transform: scaleX(-1);" />
+            <span class="badge">Estrategia</span>
+          </div>
+          <div class="card-body">
+            <span class="card-area">Dirección estratégica</span>
+            <h3>Dirección corporativa y estratégica</h3>
+            <p>Diseño y desarrollo de estrategias empresariales orientadas al crecimiento, optimización de recursos y
+              mejora organizativa.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-media">
+            <img src="side-view-cropped-unrecognizable-business-people-working-common-desk.jpg"
+              alt="Profesionales de recursos humanos colaborando" loading="lazy" decoding="async" />
+            <span class="badge">Recursos Humanos</span>
+          </div>
+          <div class="card-body">
+            <span class="card-area">Capital humano</span>
+            <h3>Gestión de recursos humanos</h3>
+            <p>Administración y coordinación de personal, planificación de equipos y mejora del clima laboral.</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-media">
+            <img src="led-drawer-blue-fronts-minimal-kitchen.jpg"
+              alt="Supervisión de procesos y datos operativos" loading="lazy" decoding="async" />
+            <span class="badge">Operaciones</span>
+          </div>
+          <div class="card-body">
+            <span class="card-area">Eficiencia operativa</span>
+            <h3>Supervisión operativa</h3>
+            <p>Control y seguimiento de procesos internos para garantizar la eficiencia y el cumplimiento de objetivos.
+            </p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider">
+    <div class="divider-track"><span class="divider-bar"></span></div>
+  </div>
+
+  <!-- ============================ 3 · CÓMO TRABAJAMOS ============================ -->
+  <section class="sec" id="metodologia">
+    <!-- Infinite Grid Background -->
+    <div class="inf-grid-wrap" data-inf-grid aria-hidden="true">
+      <div class="inf-grid-layer inf-grid-base"><svg>
+          <defs>
+            <pattern id="grid-pat-met" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" stroke-width="1"
+                style="color:var(--gray-mid)" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#grid-pat-met)" />
+        </svg></div>
+      <div class="inf-grid-layer inf-grid-reveal" data-inf-reveal><svg>
+          <defs>
+            <pattern id="grid-pat-met-r" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" stroke-width="1"
+                style="color:var(--gray-mid)" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#grid-pat-met-r)" />
+        </svg></div>
+    </div>
+    <div class="wrap">
+      <div class="sec-head" style="margin-inline:auto;text-align:center">
+        <span class="eyebrow" style="justify-content:center">Cómo trabajamos</span>
+        <h2>Una metodología cercana, transparente y eficiente</h2>
+        <p style="margin-inline:auto">Cada proyecto avanza por cuatro fases estratégicas donde el capital humano y la
+          correcta toma de decisiones son los pilares del crecimiento.</p>
+      </div>
+
+      <div class="timeline" id="timeline">
+        <div class="tl-rail"><span class="tl-fill" id="tlFill"></span></div>
+
+        <div class="tl-step" data-step data-n="01">
+          <span class="tl-dot"></span>
+          <div class="tl-num"><span class="tl-ico"><svg viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M21 21l-4.3-4.3" />
+              </svg></span>01 · Análisis</div>
+          <h3>Análisis</h3>
+          <p>Evaluamos la situación actual de la empresa y detectamos oportunidades de mejora.</p>
+        </div>
+
+        <div class="tl-step" data-step data-n="02">
+          <span class="tl-dot"></span>
+          <div class="tl-num">02 · Estrategia<span class="tl-ico"><svg viewBox="0 0 24 24">
+                <path d="M3 3v18h18" />
+                <path d="M7 14l4-4 3 3 5-6" />
+              </svg></span></div>
+          <h3>Estrategia</h3>
+          <p>Diseñamos un plan adaptado a las necesidades y objetivos corporativos.</p>
+        </div>
+
+        <div class="tl-step" data-step data-n="03">
+          <span class="tl-dot"></span>
+          <div class="tl-num"><span class="tl-ico"><svg viewBox="0 0 24 24">
+                <path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 7.7l5.4-.8z" />
+              </svg></span>03 · Implementación</div>
+          <h3>Implementación</h3>
+          <p>Aplicamos soluciones operativas y organizativas eficientes.</p>
+        </div>
+
+        <div class="tl-step" data-step data-n="04">
+          <span class="tl-dot"></span>
+          <div class="tl-num">04 · Seguimiento<span class="tl-ico"><svg viewBox="0 0 24 24">
+                <path d="M3 12a9 9 0 1 0 9-9" />
+                <path d="M3 4v4h4" />
+                <path d="M12 8v4l3 2" />
+              </svg></span></div>
+          <h3>Seguimiento</h3>
+          <p>Realizamos control continuo y optimización de resultados.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider">
+    <div class="divider-track"><span class="divider-bar"></span></div>
+  </div>
+
+  <!-- ============================ 4 · ¿POR QUÉ FERGO? ============================ -->
+  <section class="sec why" id="valores">
+    <!-- Infinite Grid Background -->
+    <div class="inf-grid-wrap" data-inf-grid aria-hidden="true">
+      <div class="inf-grid-layer inf-grid-base"><svg>
+          <defs>
+            <pattern id="grid-pat-val" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" stroke-width="1"
+                style="color:var(--gray-mid)" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#grid-pat-val)" />
+        </svg></div>
+      <div class="inf-grid-layer inf-grid-reveal" data-inf-reveal><svg>
+          <defs>
+            <pattern id="grid-pat-val-r" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" stroke-width="1"
+                style="color:var(--gray-mid)" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#grid-pat-val-r)" />
+        </svg></div>
+    </div>
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">¿Por qué FERGO?</span>
+        <h2>Aportamos una visión estratégica y humana a la gestión empresarial</h2>
+        <p>Un modelo de trabajo cercano, transparente y eficiente, donde el capital humano y la correcta toma de
+          decisiones son pilares fundamentales para el crecimiento.</p>
+      </div>
+
+      <div class="embla" id="whyCarousel">
+        <div class="embla__viewport">
+          <div class="embla__container">
+            <div class="embla__slide">
+              <article class="why-card" data-num="01">
+                <div class="why-card-glow"></div>
+                <div class="why-card-spotlight"></div>
+                <span class="b-ico"><svg viewBox="0 0 24 24">
+                    <path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z" />
+                  </svg></span>
+                <span class="b-num">01 · Trayectoria</span>
+                <div class="b-txt">
+                  <h3>Experiencia empresarial</h3>
+                  <p>Conocemos las necesidades reales de las organizaciones modernas.</p>
+                </div>
+              </article>
+            </div>
+            <div class="embla__slide">
+              <article class="why-card" data-num="02">
+                <div class="why-card-glow"></div>
+                <div class="why-card-spotlight"></div>
+                <span class="b-ico"><svg viewBox="0 0 24 24">
+                    <path d="M4 12h4l2 6 4-14 2 8h4" />
+                  </svg></span>
+                <span class="b-num">02 · Rendimiento</span>
+                <div class="b-txt">
+                  <h3>Gestión eficiente</h3>
+                  <p>Optimizamos recursos y mejoramos procesos internos.</p>
+                </div>
+              </article>
+            </div>
+            <div class="embla__slide">
+              <article class="why-card" data-num="03">
+                <div class="why-card-glow"></div>
+                <div class="why-card-spotlight"></div>
+                <span class="b-ico"><svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
+                  </svg></span>
+                <span class="b-num">03 · Flexibilidad</span>
+                <div class="b-txt">
+                  <h3>Soluciones personalizadas</h3>
+                  <p>Cada empresa requiere una estrategia adaptada a sus objetivos.</p>
+                </div>
+              </article>
+            </div>
+            <div class="embla__slide">
+              <article class="why-card" data-num="04">
+                <div class="why-card-glow"></div>
+                <div class="why-card-spotlight"></div>
+                <span class="b-ico"><svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3 3" />
+                  </svg></span>
+                <span class="b-num">04 · Visión</span>
+                <div class="b-txt">
+                  <h3>Orientación estratégica</h3>
+                  <p>Ayudamos a tomar decisiones con visión de futuro.</p>
+                </div>
+              </article>
+            </div>
+            <div class="embla__slide">
+              <article class="why-card" data-num="05">
+                <div class="why-card-glow"></div>
+                <div class="why-card-spotlight"></div>
+                <span class="b-ico"><svg viewBox="0 0 24 24">
+                    <path
+                      d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z" />
+                  </svg></span>
+                <span class="b-num">05 · Confianza</span>
+                <div class="b-txt">
+                  <h3>Cercanía y transparencia</h3>
+                  <p>Somos una extensión de tu equipo, con comunicación clara y honesta.</p>
+                </div>
+              </article>
+            </div>
+            <div class="embla__slide">
+              <article class="why-card" data-num="06">
+                <div class="why-card-glow"></div>
+                <div class="why-card-spotlight"></div>
+                <span class="b-ico"><svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" />
+                    <circle cx="12" cy="12" r="5" />
+                    <circle cx="12" cy="12" r="1" />
+                  </svg></span>
+                <span class="b-num">06 · Impacto</span>
+                <div class="b-txt">
+                  <h3>Resultados medibles</h3>
+                  <p>Definimos objetivos claros y medimos el impacto real.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <div class="embla__controls">
+          <div class="embla__dots" id="whyDots"></div>
+          <div class="embla__arrows">
+            <button class="embla__btn" id="whyPrev" type="button" aria-label="Anterior">
+              <svg viewBox="0 0 24 24">
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
+            <button class="embla__btn" id="whyNext" type="button" aria-label="Siguiente">
+              <svg viewBox="0 0 24 24">
+                <path d="M9 6l6 6-6 6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ FOOTER ============================ -->
+  <footer>
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="hero-shader" id="shader-footer-root" aria-hidden="true"></div>
+    <div class="hero-veil" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a href="#hero" class="brand">
+            <img src="FERGO_LOGO.png" alt="FERGO Capital" style="height:34px" />
+            <span class="brand-txt">FERGO<span> Capital</span></span>
+          </a>
+          <p>Especialistas en prestación de servicios corporativos de dirección y gestión de recursos humanos.</p>
+          <p class="foot-note">Una gestión profesional, estratégica y orientada a resultados.</p>
+        </div>
+        <div class="foot-cols">
+          <div class="foot-col">
+            <h4>Servicios</h4>
+            <a href="#servicios">Dirección estratégica</a>
+            <a href="#servicios">Recursos humanos</a>
+            <a href="#servicios">Supervisión operativa</a>
+          </div>
+          <div class="foot-col">
+            <h4>Empresa</h4>
+            <a href="#metodologia">Cómo trabajamos</a>
+            <a href="#valores">¿Por qué FERGO?</a>
+          </div>
+        </div>
+      </div>
+      <div class="copyright">© 2026 FERGO Capital · Todos los derechos reservados.</div>
+    </div>
+  </footer>
+
+  <!-- ============================ GSAP (CDN) ============================ -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      gsap.registerPlugin(ScrollTrigger);
+      // En móvil, mostrar/ocultar la barra de dirección dispara "resize": ignorarlo
+      // evita refreshes (y tirones) constantes durante el scroll táctil.
+      ScrollTrigger.config({ ignoreMobileResize: true });
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* ---------- NAVBAR scroll + toggle ---------- */
+      const nav = document.getElementById("nav");
+      const navToggle = document.getElementById("navToggle");
+      const navLinks = document.getElementById("navLinks");
+
+      // Backdrop del menú móvil (cierra al tocar fuera del panel)
+      const navBackdrop = document.createElement("div");
+      navBackdrop.className = "nav-backdrop";
+      navBackdrop.setAttribute("aria-hidden", "true");
+      document.body.appendChild(navBackdrop);
+
+      function setMenu(open) {
+        navLinks.classList.toggle("open", open);
+        nav.classList.toggle("menu-open", open);
+        navBackdrop.classList.toggle("show", open);
+        navToggle.setAttribute("aria-expanded", String(open));
+        navToggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+        document.body.style.overflow = open ? "hidden" : "";
+      }
+      navToggle.addEventListener("click", () => setMenu(!navLinks.classList.contains("open")));
+      navBackdrop.addEventListener("click", () => setMenu(false));
+      document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+      navLinks.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMenu(false)));
+
+      /* ---------- SWITCH TEMA CLARO / OSCURO ---------- */
+      const themeToggle = document.getElementById("themeToggle");
+      if (themeToggle) {
+        const root = document.documentElement;
+        // Sincroniza el estado inicial del checkbox con el tema ya aplicado (head)
+        themeToggle.checked = root.getAttribute("data-theme") === "dark";
+        themeToggle.addEventListener("change", () => {
+          const dark = themeToggle.checked;
+          root.setAttribute("data-theme", dark ? "dark" : "light");
+          try { localStorage.setItem("fergo-theme", dark ? "dark" : "light"); } catch (e) { /* noop */ }
+          // El tema solo cambia colores (no layout): no hace falta refrescar
+          // ScrollTrigger, y hacerlo mientras hay scroll corrompía las medidas.
+        });
+      }
+
+      // El nav es "blanco" (fondo claro) solo cuando se ha salido del hero
+      const isNavWhite = () => nav.classList.contains("scrolled");
+
+      /* ---------- PILL ACTIVO — solo visible cuando el nav es blanco ---------- */
+      const pill = document.getElementById("navPill");
+      const navAnchors = {
+        sobre: navLinks.querySelector('a[href="#sobre"]'),
+        servicios: navLinks.querySelector('a[href="#servicios"]'),
+        metodologia: navLinks.querySelector('a[href="#metodologia"]'),
+        valores: navLinks.querySelector('a[href="#valores"]'),
+      };
+      const sectionLinks = [
+        { id: "sobre", link: navAnchors.sobre },
+        { id: "servicios", link: navAnchors.servicios },
+        { id: "metodologia", link: navAnchors.metodologia },
+        { id: "valores", link: navAnchors.valores },
+      ];
+
+      let activeLink = null;     // link actualmente resaltado por la pill
+      let clickLock = false;     // bloqueo mientras dura el scroll suave tras un click
+      let clickTarget = null;    // link de destino del click
+      let wobbleOnShow = false;  // "temblar" la pill en cuanto vuelva a ser visible
+
+      function setActive(link) {
+        Object.values(navAnchors).forEach(a => a && a.classList.remove("is-active"));
+        if (link) link.classList.add("is-active");
+      }
+
+      // Animación de "temblor" (squish elástico) — se dispara al soltar el ratón
+      function pillWobble() {
+        if (!pill) return;
+        gsap.fromTo(pill,
+          { scaleX: .9, scaleY: 1.18 },
+          { scaleX: 1, scaleY: 1, duration: .6, ease: "elastic.out(1,.4)", transformOrigin: "center center", overwrite: "auto" });
+      }
+
+      function showPill(link, instant) {
+        if (!pill || !link) return;
+        const navR = navLinks.getBoundingClientRect();
+        const linkR = link.getBoundingClientRect();
+        const l = linkR.left - navR.left - 14;
+        const w = linkR.width + 28;
+        const wasHidden = gsap.getProperty(pill, "opacity") < 0.1;
+        const sameLink = link === activeLink;
+        setActive(link); // el color (blanco) lo aplica el CSS con .is-active
+        activeLink = link;
+
+        if (wasHidden || instant) {
+          gsap.set(pill, { left: l, width: w, scaleX: 1, scaleY: 1 });
+          gsap.to(pill, { opacity: 1, duration: .35, ease: "power2.out", overwrite: "auto" });
+        } else if (!sameLink) {
+          // Deslizamiento suave entre secciones (sin temblor durante el scroll)
+          gsap.to(pill, { left: l, width: w, opacity: 1, duration: .5, ease: "power3.out", overwrite: "auto" });
+        }
+
+        // Si había un temblor pendiente (mouseup), dispararlo al aparecer/cambiar
+        if (wobbleOnShow && (wasHidden || !sameLink)) {
+          wobbleOnShow = false;
+          pillWobble();
+        }
+      }
+
+      function hidePill() {
+        if (!activeLink && pill && gsap.getProperty(pill, "opacity") < 0.1) return;
+        setActive(null);
+        activeLink = null;
+        if (pill) gsap.to(pill, { opacity: 0, duration: .3, ease: "power2.in", overwrite: "auto" });
+      }
+
+      function updateActivePill() {
+        // En el hero (nav transparente) nunca aparece la pill
+        if (!isNavWhite()) {
+          if (!clickLock) hidePill();
+          return;
+        }
+        // Durante un click: mostrar la pill del destino una sola vez
+        // (no re-llamar cada frame, o se interrumpiría el "temblor")
+        if (clickLock) {
+          if (clickTarget && (activeLink !== clickTarget || gsap.getProperty(pill, "opacity") < 0.1)) {
+            showPill(clickTarget, true);
+          }
+          return;
+        }
+        // Scroll normal: la sección cuya parte superior ya cruzó la línea de referencia
+        const refLine = window.innerHeight * 0.32;
+        let current = null;
+        for (const { id, link } of sectionLinks) {
+          const el = document.getElementById(id);
+          if (el && el.getBoundingClientRect().top <= refLine) current = link;
+        }
+        if (current) showPill(current);
+        else hidePill();
+      }
+
+      // Scroll throttled con requestAnimationFrame
+      let navTick = false;
+      const onScroll = () => {
+        if (navTick) return;
+        navTick = true;
+        requestAnimationFrame(() => {
+          nav.classList.toggle("scrolled", window.scrollY > 60);
+          updateActivePill();
+          navTick = false;
+        });
+      };
+      nav.classList.toggle("scrolled", window.scrollY > 60);
+      updateActivePill();
+      window.addEventListener("scroll", onScroll, { passive: true });
+
+      // Click en nav → el "temblor" se dispara al soltar el ratón (mouseup)
+      sectionLinks.forEach(({ link }) => {
+        if (!link) return;
+
+        link.addEventListener("mouseup", () => {
+          if (pill && gsap.getProperty(pill, "opacity") >= 0.1 && activeLink === link) {
+            pillWobble();          // pill ya visible aquí → temblar al soltar
+          } else {
+            wobbleOnShow = true;   // aún no visible → temblar cuando aparezca tras el scroll
+          }
+        });
+
+        link.addEventListener("click", () => {
+          clickLock = true;
+          clickTarget = link;
+          if (isNavWhite()) showPill(link, true);
+
+          // Desbloquear cuando el scroll suave termine (scrollend nativo + fallback)
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            window.removeEventListener("scrollend", finish);
+            clickLock = false;
+            clickTarget = null;
+            updateActivePill();
+          };
+          window.addEventListener("scrollend", finish, { once: true });
+          setTimeout(finish, 1100);
+        });
+      });
+
+      // Reposicionar la pill en resize
+      window.addEventListener("resize", () => {
+        if (activeLink) showPill(activeLink, true);
+      });
+
+      /* ---------- BARRA DE PROGRESO (avanza y retrocede con el scroll) ---------- */
+      gsap.to("#scrollProgress", {
+        scaleX: 1, ease: "none",
+        scrollTrigger: { start: 0, end: "max", scrub: 0.3 }
+      });
+
+      /* separadores de sección como mini-barras de progreso */
+      gsap.utils.toArray(".divider-bar").forEach(bar => {
+        gsap.fromTo(bar, { width: "0%" }, {
+          width: "100%", ease: "none",
+          scrollTrigger: { trigger: bar.closest(".divider"), start: "top 92%", end: "top 38%", scrub: true }
+        });
+      });
+
+      /* ---------- 1 · HERO — fade-in fluido desde abajo ---------- */
+      if (!reduce) {
+        gsap.from("[data-hero]", { y: 46, autoAlpha: 0, duration: 1.1, ease: "power3.out", stagger: 0.12, delay: 0.15 });
+        gsap.from("#scrollHint", { autoAlpha: 0, y: 10, duration: .7, ease: "power2.out", delay: 0.6 });
+      }
+      /* Desaparece al salir del hero, reaparece al volver */
+      ScrollTrigger.create({
+        trigger: "#hero",
+        start: "bottom 80%",   /* cuando el pie del hero sube al 80% del viewport */
+        onLeave: () => gsap.to("#scrollHint", { autoAlpha: 0, y: -10, duration: .4, ease: "power2.in" }),
+        onEnterBack: () => gsap.to("#scrollHint", { autoAlpha: 1, y: 0, duration: .5, ease: "power2.out" })
+      });
+
+      /* ---------- 2 · ÁREAS — título zoom + tarjetas con stagger ---------- */
+      if (!reduce) {
+        gsap.from("#servTitle", {
+          scale: .92, autoAlpha: 0, transformOrigin: "left center", duration: 1, ease: "power3.out",
+          scrollTrigger: { trigger: "#servTitle", start: "top 82%" }
+        });
+      }
+      const cardEls = gsap.utils.toArray("#cards .card");
+      if (!reduce && cardEls.length) {
+        const mmCards = gsap.matchMedia();
+
+        /* Escritorio (3 columnas): mazo apilado en el centro que se
+           despliega hacia su posición final conforme se hace scroll */
+        mmCards.add("(min-width: 921px)", () => {
+          const cardGap = () =>
+            parseFloat(getComputedStyle(document.getElementById("cards")).columnGap) || 28;
+
+          const stackTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: "#cards",
+              start: "top 85%",
+              end: "top 25%",
+              scrub: 1,
+              invalidateOnRefresh: true,
+              // liberar el transform inline al acabar para que el lift del :hover (CSS) funcione;
+              // con scrub numérico hay lag, así que se limpia cuando el scrub termina en el 100%
+              onScrubComplete: self => {
+                if (self.progress === 1) gsap.set(cardEls, { clearProps: "transform" });
+              },
+              onLeave: () => gsap.set(cardEls, { clearProps: "transform" })
+            }
+          });
+
+          stackTl
+            .fromTo(cardEls,
+              { autoAlpha: 0 },
+              { autoAlpha: 1, duration: .22, ease: "power1.out" }, 0)
+            .fromTo(cardEls,
+              {
+                // cada card parte del centro de la columna intermedia
+                x: (i, el) => (1 - i) * (el.offsetWidth + cardGap()),
+                y: i => (i === 1 ? 0 : 28),
+                rotation: i => (i - 1) * 6,
+                scale: .94
+              },
+              {
+                x: 0, y: 0, rotation: 0, scale: 1,
+                duration: 1,
+                ease: "power2.inOut"
+              }, 0);
+        });
+
+        /* Móvil / tablet (1–2 columnas): entrada en fade-up con stagger */
+        mmCards.add("(max-width: 920px)", () => {
+          gsap.set(cardEls, { autoAlpha: 0, y: 54 });
+          ScrollTrigger.batch(cardEls, {
+            start: "top 88%",
+            onEnter: els => gsap.to(els, {
+              autoAlpha: 1, y: 0, duration: .8, ease: "power3.out", stagger: 0.1, overwrite: true,
+              onComplete: () => gsap.set(els, { clearProps: "transform" })
+            })
+          });
+          return () => gsap.set(cardEls, { clearProps: "opacity,visibility,transform" });
+        });
+      }
+      // El hover (lift, borde y sombra glass) lo gestiona ahora el CSS — ver .card:hover
+
+      /* ---------- 3 · METODOLOGÍA — línea cian + entrada lateral ---------- */
+      gsap.to("#tlFill", {
+        height: "100%", ease: "none",
+        scrollTrigger: {
+          trigger: "#timeline",
+          start: "top 70%",
+          end: "bottom 80%",
+          scrub: true,
+          invalidateOnRefresh: true  // recalcula las posiciones tras refresh/resize
+        }
+      });
+      if (!reduce) {
+        gsap.utils.toArray("#timeline .tl-step").forEach((step, i) => {
+          gsap.from(step, {
+            x: i % 2 === 0 ? -70 : 70, autoAlpha: 0, duration: .9, ease: "power3.out",
+            scrollTrigger: { trigger: step, start: "top 85%" }
+          });
+        });
+      }
+
+      /* ---------- HERO — pausar animaciones infinitas al salir de pantalla ---------- */
+      // Mientras el hero no se ve (la mayor parte del scroll), se pausan shimmer,
+      // órbitas de botones y malla CSS para no repintar fuera de vista.
+      const heroSection = document.getElementById("hero");
+      if (heroSection && !reduce) {
+        new IntersectionObserver(
+          ([e]) => heroSection.classList.toggle("hero-offscreen", !e.isIntersecting),
+          { threshold: 0 }
+        ).observe(heroSection);
+      }
+
+      /* ---------- SPOTLIGHT INTERACTIVO (glass) — why-cards + cards de servicios ---------- */
+      // El mousemove se "throttlea" con rAF: como máximo un repaint del gradiente
+      // por frame (no 1 por cada evento de ratón, que pueden ser 120+/s).
+      const whyCards = document.querySelectorAll('.why-card, .card');
+      if (whyCards.length && !reduce) {
+        whyCards.forEach(card => {
+          let mx = 0, my = 0, queued = false;
+          const apply = () => {
+            queued = false;
+            card.style.setProperty('--x', mx + 'px');
+            card.style.setProperty('--y', my + 'px');
+          };
+          card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            mx = e.clientX - rect.left;
+            my = e.clientY - rect.top;
+            if (!queued) { queued = true; requestAnimationFrame(apply); }
+          });
+        });
+      }
+
+      window.addEventListener("load", () => ScrollTrigger.refresh());
+      // Las fuentes (Fraunces/Poppins) cargan async y cambian la altura del layout:
+      // refrescamos para que los triggers con scrub (p.ej. la bola de la timeline) no queden desfasados.
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => ScrollTrigger.refresh());
+      }
+
+      /* ---------- INFINITE GRID — deriva por compositor + reveal con ratón ---------- */
+      (function () {
+        const gridWrappers = document.querySelectorAll('[data-inf-grid]');
+        if (!gridWrappers.length || reduce) return;
+
+        // La deriva del grid ahora la hace CSS (transform → compositor). Aquí solo
+        // marcamos qué secciones están en pantalla para arrancar/parar la animación
+        // (animation-play-state). Cero trabajo de JS por frame, cero repaint del SVG.
+        const gridIO = new IntersectionObserver(entries => {
+          entries.forEach(e => e.target.classList.toggle('in-view', e.isIntersecting));
+        }, { rootMargin: "80px 0px" });
+        gridWrappers.forEach(w => gridIO.observe(w));
+
+        // Para cada sección con grid: mover la máscara radial al cursor.
+        // El mousemove se "throttlea" con rAF (un solo update de máscara por frame).
+        gridWrappers.forEach(wrap => {
+          const reveal = wrap.querySelector('[data-inf-reveal]');
+          const section = wrap.parentElement;
+          if (!reveal || !section) return;
+
+          let rx = 0, ry = 0, queued = false;
+          const apply = () => {
+            queued = false;
+            const mask = `radial-gradient(280px circle at ${rx}px ${ry}px, black, transparent)`;
+            reveal.style.webkitMaskImage = mask;
+            reveal.style.maskImage = mask;
+          };
+
+          section.addEventListener('mousemove', (e) => {
+            const rect = section.getBoundingClientRect();
+            rx = e.clientX - rect.left;
+            ry = e.clientY - rect.top;
+            if (!queued) { queued = true; requestAnimationFrame(apply); }
+          });
+
+          section.addEventListener('mouseleave', () => {
+            reveal.style.webkitMaskImage = 'radial-gradient(280px circle at -9999px -9999px, black, transparent)';
+            reveal.style.maskImage = 'radial-gradient(280px circle at -9999px -9999px, black, transparent)';
+          });
+        });
+      })();
+
+      /* ---------- STAR BUTTONS — calcular offset-path según tamaño real ---------- */
+      (function () {
+        const btns = document.querySelectorAll('[data-star-btn]');
+        if (!btns.length) return;
+
+        function setPath(btn) {
+          const w = btn.offsetWidth;
+          const h = btn.offsetHeight;
+          btn.style.setProperty(
+            '--path',
+            `path('M 0 0 H ${w} V ${h} H 0 V 0')`
+          );
+        }
+
+        btns.forEach(setPath);
+
+        // Recalcular en resize
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => btns.forEach(setPath), 150);
+        });
+      })();
+
+    });
+  </script>
+
+  <!-- ============================ CARRUSEL ¿POR QUÉ FERGO? (Embla) ============================ -->
+  <!-- Núcleo vanilla de embla-carousel (la misma librería del componente React), vía ESM/CDN.
+     Si la red falla, se activa un fallback de scroll nativo con snap. -->
+  <script type="module">
+    const root = document.getElementById("whyCarousel");
+    if (root) {
+      try {
+        const [{ default: EmblaCarousel }, autoplayMod] = await Promise.all([
+          import("https://esm.sh/embla-carousel@8.5.2?bundle"),
+          import("https://esm.sh/embla-carousel-autoplay@8.5.2?bundle").catch(() => null),
+        ]);
+        const Autoplay = autoplayMod && autoplayMod.default;
+        const viewport = root.querySelector(".embla__viewport");
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const plugins = (Autoplay && !reduce)
+          ? [Autoplay({ delay: 4200, stopOnInteraction: false, stopOnMouseEnter: true })]
+          : [];
+
+        const embla = EmblaCarousel(viewport, { loop: true, align: "start", containScroll: "trimSnaps" }, plugins);
+
+        // Cada interacción manual reinicia el contador del autoplay desde 0
+        const resetAutoplay = () => {
+          const ap = embla.plugins().autoplay;
+          if (ap) ap.reset();
+        };
+
+        document.getElementById("whyPrev").addEventListener("click", () => { embla.scrollPrev(); resetAutoplay(); });
+        document.getElementById("whyNext").addEventListener("click", () => { embla.scrollNext(); resetAutoplay(); });
+
+        const dotsNode = document.getElementById("whyDots");
+        let dots = [];
+        function buildDots() {
+          dotsNode.innerHTML = "";
+          dots = embla.scrollSnapList().map((_, i) => {
+            const b = document.createElement("button");
+            b.className = "embla__dot"; b.type = "button";
+            b.setAttribute("aria-label", "Ir a la tarjeta " + (i + 1));
+            b.addEventListener("click", () => { embla.scrollTo(i); resetAutoplay(); });
+            dotsNode.appendChild(b);
+            return b;
+          });
+        }
+        function update() {
+          const sel = embla.selectedScrollSnap();
+          dots.forEach((d, i) => d.classList.toggle("is-active", i === sel));
+        }
+        buildDots(); update();
+        embla.on("select", update);
+        embla.on("reInit", () => { buildDots(); update(); });
+
+        // Pausar el autoplay cuando el carrusel no está en pantalla
+        const autoplay = embla.plugins().autoplay;
+        if (autoplay) {
+          new IntersectionObserver(
+            (entries) => entries.forEach((e) => (e.isIntersecting ? autoplay.play() : autoplay.stop())),
+            { threshold: 0.2 }
+          ).observe(root);
+        }
+      } catch (err) {
+        // Sin Embla: scroll nativo con snap como respaldo
+        root.classList.add("is-fallback");
+        console.warn("Carrusel Embla no disponible, usando scroll nativo:", err);
+      }
+    }
+  </script>
+
+  <!-- ============================ SHADER WEBGL DEL HERO ============================ -->
+  <!-- MeshGradient real de @paper-design/shaders-react (vía ESM/CDN), montado solo
+     como fondo del hero. Si la red o WebGL fallan, queda la malla CSS de respaldo. -->
+  <script type="module">
+    const REACT = "https://esm.sh/react@18.3.1";
+    try {
+      const [{ default: React }, { createRoot }, { MeshGradient }] = await Promise.all([
+        import(REACT),
+        import("https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1"),
+        import("https://esm.sh/@paper-design/shaders-react@0.0.76?deps=react@18.3.1,react-dom@18.3.1"),
+      ]);
+
+      const containers = ["shader-hero-root", "shader-footer-root"]
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // En equipos modestos, el shader WebGL (bucle continuo a pantalla completa)
+      // produce lag. En ese caso se omite y queda la malla CSS de respaldo, que
+      // es mucho más barata y visualmente casi idéntica.
+      const lowPower =
+        (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+        (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+
+      if (containers.length && !reduce && !lowPower) {
+        const fill = { position: "absolute", inset: 0, width: "100%", height: "100%" };
+        const el = React.createElement;
+        // Una sola capa de malla: antes había dos MeshGradient simultáneos
+        // (base + wireframe), lo que duplicaba el coste de GPU por frame.
+        const makeApp = () =>
+          el(MeshGradient, {
+            style: fill,
+            colors: ["#00050d", "#0084FF", "#3AAEEB", "#0656D2", "#7CE3F2"],
+            speed: 0.3,
+            backgroundColor: "#00050d",
+          });
+
+        // Solo se renderiza el shader cuando su sección está (cerca de) la vista.
+        // Al salir, se desmonta → se detiene su bucle WebGL/rAF y se libera la GPU.
+        const mounted = new Map(); // contenedor -> React root
+        const cssFallback = (node) => node.parentElement?.querySelector(".hero-bg");
+
+        const mount = (node) => {
+          if (mounted.has(node)) return;
+          const root = createRoot(node);
+          root.render(makeApp());
+          mounted.set(node, root);
+          const bg = cssFallback(node);
+          if (bg) {
+            bg.style.opacity = "0";          // el shader cubre la malla CSS
+            bg.classList.add("shader-active"); // y se pausa su animación de blur
+          }
+        };
+        const unmount = (node) => {
+          const root = mounted.get(node);
+          if (!root) return;
+          root.unmount();
+          mounted.delete(node);
+          const bg = cssFallback(node);
+          if (bg) {
+            bg.style.opacity = "";           // restaura la malla CSS (placeholder barato)
+            bg.classList.remove("shader-active");
+          }
+        };
+
+        const io = new IntersectionObserver(
+          (entries) => entries.forEach((e) => (e.isIntersecting ? mount : unmount)(e.target)),
+          { rootMargin: "300px 0px" } // precarga un poco antes de entrar en pantalla
+        );
+        containers.forEach((c) => io.observe(c));
+      }
+    } catch (err) {
+      // Silencioso: se mantiene la malla CSS animada de respaldo
+      console.warn("Shader hero no disponible, usando fondo CSS de respaldo:", err);
+    }
+  </script>
+</body>
+
+</html>

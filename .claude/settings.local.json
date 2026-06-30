@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd ~ && pwd && ls)",
+      "mcp__Claude_Preview__preview_start",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:cdn.jsdelivr.net)",
+      "WebFetch(domain:www.jsdelivr.com)",
+      "WebFetch(domain:unpkg.com)",
+      "PowerShell($src = \\(Invoke-WebRequest -Uri 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js' -UseBasicParsing\\).Content; [regex]::Matches\\($src, '.{80}scrollBehavior.{80}'\\) | ForEach-Object { $_.Value; '---' })"
+    ]
+  }
+}
