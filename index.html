@@ -1579,6 +1579,9 @@
       flex: 0 0 100%;
       min-width: 0;
       padding-left: 22px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transform: translate3d(0, 0, 0);
     }
 
     @media(min-width:640px) {
@@ -1625,6 +1628,9 @@
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      transform: translate3d(0, 0, 0);
       transition:
         transform 0.5s cubic-bezier(0.25, 1, 0.5, 1),
         box-shadow 0.5s cubic-bezier(0.25, 1, 0.5, 1),
@@ -2521,17 +2527,65 @@
       cursor: not-allowed;
     }
 
-    /* Móvil */
-    @media(max-width: 480px) {
+    /* Móvil y Responsividad */
+    @media(max-width: 576px) {
       .cookie-banner {
         bottom: 0;
         right: 0;
         left: 0;
         width: 100%;
         max-width: 100%;
-        border-radius: 16px 16px 0 0;
+        border-radius: 20px 20px 0 0;
         border-bottom: none;
-        box-shadow: 0 -8px 30px rgba(0, 8, 20, 0.12);
+        padding: 20px 20px 24px;
+        box-shadow: 0 -8px 32px rgba(0, 8, 20, 0.15);
+        gap: 14px;
+      }
+      .cookie-title {
+        font-size: 1.15rem;
+      }
+      .cookie-text {
+        font-size: 0.82rem;
+        line-height: 1.45;
+      }
+      .cookie-option {
+        gap: 12px;
+      }
+      .cookie-option-title {
+        font-size: 0.82rem;
+      }
+      .cookie-option-desc {
+        font-size: 0.72rem;
+      }
+      .cookie-actions {
+        flex-direction: column-reverse;
+        gap: 10px;
+        width: 100%;
+      }
+      .cookie-btn {
+        width: 100%;
+        padding: 12px 20px;
+      }
+    }
+
+    @media(max-width: 480px) {
+      header.nav {
+        padding: 16px 20px;
+      }
+      .nav-right {
+        gap: 16px;
+      }
+    }
+
+    @media(max-width: 400px) {
+      header.nav {
+        padding: 14px 16px;
+      }
+      .nav-right {
+        gap: 12px;
+      }
+      .brand .brand-txt span {
+        display: none; /* Oculta " Capital" en pantallas muy pequeñas para evitar overlap */
       }
     }
   </style>
@@ -3466,14 +3520,8 @@
 
         const embla = EmblaCarousel(viewport, { loop: true, align: "start", containScroll: "trimSnaps" }, plugins);
 
-        // Cada interacción manual reinicia el contador del autoplay desde 0
-        const resetAutoplay = () => {
-          const ap = embla.plugins().autoplay;
-          if (ap) ap.reset();
-        };
-
-        document.getElementById("whyPrev").addEventListener("click", () => { embla.scrollPrev(); resetAutoplay(); });
-        document.getElementById("whyNext").addEventListener("click", () => { embla.scrollNext(); resetAutoplay(); });
+        document.getElementById("whyPrev").addEventListener("click", () => { embla.scrollPrev(); });
+        document.getElementById("whyNext").addEventListener("click", () => { embla.scrollNext(); });
 
         const dotsNode = document.getElementById("whyDots");
         let dots = [];
@@ -3483,7 +3531,7 @@
             const b = document.createElement("button");
             b.className = "embla__dot"; b.type = "button";
             b.setAttribute("aria-label", "Ir a la tarjeta " + (i + 1));
-            b.addEventListener("click", () => { embla.scrollTo(i); resetAutoplay(); });
+            b.addEventListener("click", () => { embla.scrollTo(i); });
             dotsNode.appendChild(b);
             return b;
           });
